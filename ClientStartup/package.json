@@ -1,0 +1,10 @@
+{
+  "name": "com.gonglei.ggframework.ggclient.startup",
+  "version": "0.1.0-preview.1",
+  "displayName": "GGClient ClientStartup",
+  "description": "Ordered game-client startup stages with cancellable attempts and stale-result isolation.",
+  "unity": "6000.7",
+  "dependencies": {
+    "com.gonglei.ggframework.core": "0.4.0-preview.3"
+  }
+}

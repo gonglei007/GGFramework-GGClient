@@ -1,0 +1,6 @@
+{
+  "name": "GGFramework.GGClient.Startup.Tests",
+  "references": ["GGFramework.GGClient.Startup"],
+  "includePlatforms": ["Editor"],
+  "optionalUnityReferences": ["TestAssemblies"]
+}
