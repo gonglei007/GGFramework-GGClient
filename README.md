@@ -32,7 +32,7 @@ flowchart TD
 
 Demo 通过 `StartupSettings.json` 配置更新来源、超时、下载重试、回退策略和目标大厅。启动阶段依次检查本地数据、执行更新并加载资源、初始化大厅数据。启用回退时，Demo 的热更适配器可在更新校验失败后读取本次已安装的 v1，再完成启动。 [ClientStartup 接入指南](ClientStartup/README.md) · [Demo 启动体验](https://github.com/gonglei007/GGFramework-Demo/blob/main/documents/client-startup-showcase.md)
 
-preview.2 开发版本增加每次尝试的临时资源和大厅交接。宿主可为阶段取得的资源登记归属；只有当前尝试成功时才允许领取交接。[资源交接 API](ClientStartup/README.md#启动资源与大厅交接preview2-开发版)
+preview.2 增加每次尝试的临时资源和大厅交接。宿主可为阶段取得的资源登记归属，只有当前尝试成功时才允许领取交接。[资源交接 API](ClientStartup/README.md#启动资源与大厅交接) · [preview.2 发布](https://github.com/gonglei007/GGFramework-GGClient/releases/tag/v0.1.0-preview.2)
 
 ## Demo 默认入口与产品接线
 
@@ -50,5 +50,20 @@ Demo 的 **Play Showcase** 和 Windows Player 默认进入 `ClientStartup.unity`
 ## 验收
 
 Demo `main` 的 `3bd235c` 在 Unity `6000.7.0f1` 的远端回归 **11/11 阶段通过**。Editor 和 Windows x64 Mono Player 的启动断言各 **25/25**，覆盖默认入口、离线启动、联机会话交接、启动场景卸载及取消后隔离迟到结果。独立功能大厅冒烟为 Editor **119/119**、Player **118/118**，Player 独立 UGUI **14/14**。[GitHub Actions](https://github.com/gonglei007/GGFramework-Demo/actions/runs/49128583320) · [Demo 验收记录](https://github.com/gonglei007/GGFramework-Demo/blob/ca561116681d09bef9e30c1779c9a6175a71148d/documents/showcase-verification.md#远端-unity-regression)
+
+### preview.2 独立安装与原地升级
+
+2026-12-14 使用 Unity `6000.7.0f1` 验证两个独立空宿主。空工程从公开 Git 安装候选 `7c3f47e`。另一宿主保留工程和 UPM 锁文件，先安装 preview.1，再升级到候选，最后切回 preview.1。各阶段均核对 Core 和 ClientStartup 的 Git 解析结果，宿主未安装或加载 GGUser。
+
+| 路径 | ClientStartup Edit Mode | Editor 宿主 | Windows x64 Mono Player |
+| --- | ---: | ---: | ---: |
+| 空工程安装候选 | 12/12 | 10/10 | 10/10 |
+| 原地升级前的 preview.1 | 5/5 | 5/5 | 5/5 |
+| 同宿主升级到候选 | 12/12 | 10/10 | 10/10 |
+| 同宿主回退到 preview.1 | 5/5 | 5/5 | 5/5 |
+
+兼容宿主验证阶段进度、失败、取消及重试时的旧结果隔离。候选另验证释放临时资源、一次领取交接、启动流程释放后大厅资源仍有效，以及大厅释放资源一次。[安装与回退步骤](ClientStartup/README.md#从-preview1-升级或回退)
+
+### preview.1 历史验收
 
 `v0.1.0-preview.1` 在 Unity `6000.7.0f1` 的空宿主通过 5 项包级 Edit Mode 测试。Demo 从 Git 标签安装该版本，独立克隆通过全部 11 个回归阶段。Editor 和 Windows x64 Player 各通过 7 条启动断言，验证正常进入大厅、更新校验失败后读取 v1 并进入大厅，以及取消后迟到结果无法推进重试。 [发布页](https://github.com/gonglei007/GGFramework-GGClient/releases/tag/v0.1.0-preview.1) · [Demo 集成提交](https://github.com/gonglei007/GGFramework-Demo/commit/ce49fa0e273b03e7fd9c75960d5beba02859bc2c)
