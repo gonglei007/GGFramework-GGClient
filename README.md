@@ -14,13 +14,15 @@ flowchart TD
     Returned --> IsCurrent{"仍属于当前尝试？"}
     IsCurrent -->|否| Stale["旧尝试返回 Cancelled<br/>丢弃迟到结果"]
     IsCurrent -->|是| FailedStage{"阶段抛出异常？"}
-    FailedStage -->|是| Failed["Failed<br/>报告失败阶段和异常"]
+    FailedStage -->|是| Failed["Failed<br/>释放本次资源并报告异常"]
     FailedStage -->|否| Done{"所有阶段已完成？"}
     Done -->|否| Stage
-    Done -->|是| Succeeded["Succeeded"]
-    Succeeded --> Lobby["调用方确认请求归属后进入大厅"]
+    Done -->|是| Cleanup["释放临时资源"]
+    Cleanup -->|"清理失败"| Failed
+    Cleanup -->|"清理通过"| Succeeded["Succeeded<br/>可一次性领取保留资源"]
+    Succeeded --> Lobby["调用方确认请求归属后交接给大厅"]
 
-    Stage -.->|用户取消| Cancel["调用 Cancel<br/>使旧代次失效并发出取消信号"]
+    Stage -.->|用户取消| Cancel["调用 Cancel<br/>使旧代次失效、通知取消并释放本次资源"]
     Cancel --> Cancelled["Current 立即变为 Cancelled"]
     Cancelled -->|调用方重试| Start
     Failed -->|调用方重试| Start
@@ -29,6 +31,8 @@ flowchart TD
 `StartupFlow` 管理阶段顺序、进度和尝试归属。产品适配器定义各阶段的网络、更新、资源加载及初始化逻辑，在发布异步结果前检查 `StartupContext.IsCurrent`。重试从第一个阶段开始。
 
 Demo 通过 `StartupSettings.json` 配置更新来源、超时、下载重试、回退策略和目标大厅。启动阶段依次检查本地数据、执行更新并加载资源、初始化大厅数据。启用回退时，Demo 的热更适配器可在更新校验失败后读取本次已安装的 v1，再完成启动。 [ClientStartup 接入指南](ClientStartup/README.md) · [Demo 启动体验](https://github.com/gonglei007/GGFramework-Demo/blob/main/documents/client-startup-showcase.md)
+
+preview.2 开发版本增加每次尝试的临时资源和大厅交接。宿主可为阶段取得的资源登记归属；只有当前尝试成功时才允许领取交接。[资源交接 API](ClientStartup/README.md#启动资源与大厅交接preview2-开发版)
 
 ## 验收
 
