@@ -77,6 +77,16 @@ Unity 6000.7.0f1 空工程只安装 Core、Runtime、Flow 和 Recovery 以及 Un
 
 ## 验收
 
+### GGClient 运行期远端回归
+
+2026-12-14，Demo `main` 提交 [`797f11c`](https://github.com/gonglei007/GGFramework-Demo/commit/797f11c991f63fe143a973470298fa2375922ba7) 在一次性 Windows runner 上使用 Unity `6000.7.0f1` 完成回归，**11/11 阶段通过**。Editor 和 Windows x64 Mono Player 的启动与运行期断言各 **33/33**，包含原有 25 项启动检查和新增 8 项运行期检查。[GitHub Actions](https://github.com/gonglei007/GGFramework-Demo/actions/runs/49197932375) · [实际 Unity 作业](https://github.com/gonglei007/GGFramework-Demo/actions/runs/49197932375/job/151349859489) · [Demo 验收记录](https://github.com/gonglei007/GGFramework-Demo/blob/70129401183b77763ca95d87c97970f0cf294e4e/documents/showcase-verification.md#ggclient-运行期远端-unity-regression)
+
+- **模块回滚与重启**。初始化失败后释放已取得的资源。重启后旧会话回调失效，重复停止只释放一次。大厅模块可挂起并恢复运行。
+- **场景切换**。目标场景准备失败时保留训练场，成功切换到补给站后才卸载训练场。
+- **会话恢复与清理**。受保护的资料请求首次返回 HTTP 503 后，复用交接会话重试一次成功。切换账号时旧会话失效，登录状态和启动数据清空，补给站卸载，客户端全局服务仍可用。
+
+### ClientStartup 默认入口远端回归
+
 Demo `main` 的 `3bd235c` 在 Unity `6000.7.0f1` 的远端回归 **11/11 阶段通过**。Editor 和 Windows x64 Mono Player 的启动断言各 **25/25**，覆盖默认入口、离线启动、联机会话交接、启动场景卸载及取消后隔离迟到结果。独立功能大厅冒烟为 Editor **119/119**、Player **118/118**，Player 独立 UGUI **14/14**。[GitHub Actions](https://github.com/gonglei007/GGFramework-Demo/actions/runs/49128583320) · [Demo 验收记录](https://github.com/gonglei007/GGFramework-Demo/blob/ca561116681d09bef9e30c1779c9a6175a71148d/documents/showcase-verification.md#远端-unity-regression)
 
 ### preview.2 独立安装与原地升级
