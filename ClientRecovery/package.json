@@ -1,0 +1,10 @@
+{
+  "name": "com.gonglei.ggframework.ggclient.recovery",
+  "version": "0.1.0-preview.1",
+  "displayName": "GGClient ClientRecovery",
+  "description": "Session-bound shared recovery and bounded retry policy.",
+  "unity": "6000.7",
+  "dependencies": {
+    "com.gonglei.ggframework.ggclient.runtime": "0.1.0-preview.1"
+  }
+}

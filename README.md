@@ -1,6 +1,30 @@
 # GGFramework-GGClient
 
-GGFramework 的客户端流程模块。首个 [ClientStartup UPM 预览包](ClientStartup/README.md) 负责依次执行启动阶段、报告进度、取消和重试。产品通过阶段适配器接入自己的版本、网络、资源、账号和场景服务。
+GGFramework 的客户端流程模块。通过独立 UPM 包组合启动、运行、流程切换与恢复。宿主定义服务、场景和业务规则，单机可完全省去认证和网络适配器。
+
+## 选择客户端包
+
+| 包 | 依赖 | 用途 |
+| --- | --- | --- |
+| [ClientStartup](ClientStartup/README.md) | Core | 启动阶段、失败清理、成功交接 |
+| [ClientRuntime](ClientRuntime/README.md) | Core | 模块生命周期、前后台、重启与会话资源管理 |
+| [ClientFlow](ClientFlow/README.md) | ClientRuntime | 异步准备、进度、取消和失败回退 |
+| [ClientRecovery](ClientRecovery/README.md) | ClientRuntime | 会话内合并恢复请求、有限重试和重新登录决策 |
+
+后三个包的 UPM 版本均为 `0.1.0-preview.1`，通过 Git 提交安装。已有 v0.1.0-preview.1 和 v0.1.0-preview.2 标签仅对应 ClientStartup。
+
+```mermaid
+flowchart LR
+    A[启动尝试] -->|成功并领取交接| S[运行期会话]
+    R[GameClient] --> M[全局模块]
+    R --> S
+    S --> F[场景流程]
+    S --> C[恢复协调器]
+    S -->|更换账号| N[新会话]
+    R -->|停止| D[使回调失效并逆序释放]
+```
+
+启动和运行可独立使用。大厅接收交接后，将其登记在 Session。换账号时只结束会话和所属场景，客户端服务可继续运行。退出时停止所有模块。
 
 - [GGFramework Core](https://github.com/gonglei007/GGFramework-Core)
 - [Demo 客户端启动体验](https://github.com/gonglei007/GGFramework-Demo/blob/main/documents/client-startup-showcase.md)
@@ -46,6 +70,10 @@ Demo 的 **Play Showcase** 和 Windows Player 默认进入 `ClientStartup.unity`
 宿主通过 `TryTakeHandoff` 领取当前成功尝试的资源并交给大厅。联机大厅用交接会话读取受保护资料，卸载时释放会话。失败、取消和迟到结果由启动尝试的生命周期处理。[GGUser 启动适配包](https://github.com/gonglei007/GGFramework-GGUser/blob/a6ace652db0fbdc1a70ddab696833a858312f079/Startup/README.md)
 
 模块可以独立体验。Editor 使用 **GGFramework → Demo → Modules** 下的 **Play Feature Lobby** 和 **Play UGUI Sample**。Windows Player 分别使用 `--showcase-lobby` 和 `--ugui`。UGUI 返回时回到启动场景。
+
+## 运行期独立验收
+
+Unity 6000.7.0f1 空工程只安装 Core、Runtime、Flow 和 Recovery 以及 Unity 测试依赖。三个包的 Edit Mode 测试 14/14 通过。Editor 与 Windows x64 Mono Player 各通过 8/8 项检查，覆盖启动、挂起、恢复、流程失败回退、瞬时故障恢复、换会话、重启和重复停止。
 
 ## 验收
 

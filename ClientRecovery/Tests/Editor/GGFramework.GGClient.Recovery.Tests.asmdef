@@ -1,0 +1,13 @@
+{
+  "name": "GGFramework.GGClient.Recovery.Tests",
+  "references": [
+    "GGFramework.GGClient.Recovery",
+    "GGFramework.GGClient.Runtime"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}

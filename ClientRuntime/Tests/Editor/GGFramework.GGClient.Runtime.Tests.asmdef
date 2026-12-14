@@ -1,0 +1,13 @@
+{
+  "name": "GGFramework.GGClient.Runtime.Tests",
+  "references": [
+    "GGFramework.GGClient.Runtime",
+    "GGFramework.Core.Runtime"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}

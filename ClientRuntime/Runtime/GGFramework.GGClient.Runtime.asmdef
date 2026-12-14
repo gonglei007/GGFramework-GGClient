@@ -1,0 +1,7 @@
+{
+  "name": "GGFramework.GGClient.Runtime",
+  "rootNamespace": "GGFramework.GGClient.Runtime",
+  "references": [
+    "GGFramework.Core.Runtime"
+  ]
+}

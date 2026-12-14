@@ -1,0 +1,7 @@
+{
+  "name": "GGFramework.GGClient.Recovery",
+  "rootNamespace": "GGFramework.GGClient.Recovery",
+  "references": [
+    "GGFramework.GGClient.Runtime"
+  ]
+}

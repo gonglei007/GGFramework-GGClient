@@ -1,0 +1,7 @@
+{
+  "name": "GGFramework.GGClient.Flow",
+  "rootNamespace": "GGFramework.GGClient.Flow",
+  "references": [
+    "GGFramework.GGClient.Runtime"
+  ]
+}

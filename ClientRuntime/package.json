@@ -1,0 +1,10 @@
+{
+  "name": "com.gonglei.ggframework.ggclient.runtime",
+  "version": "0.1.0-preview.1",
+  "displayName": "GGClient ClientRuntime",
+  "description": "Ordered client modules, restartable lifetimes and hierarchical resource ownership.",
+  "unity": "6000.7",
+  "dependencies": {
+    "com.gonglei.ggframework.core": "0.4.0-preview.3"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "GGFramework.GGClient.Flow.Tests",
+  "references": [
+    "GGFramework.GGClient.Flow",
+    "GGFramework.GGClient.Runtime"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}
