@@ -3,7 +3,6 @@ using System.IO;
 using System.Linq;
 using UnityEditor;
 using UnityEditor.Build.Reporting;
-using UnityEditor.PackageManager;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -14,7 +13,7 @@ public static class ClientProbeBuild
     {
         var args = Environment.GetCommandLineArgs();
         string output = args[Array.IndexOf(args, "--out") + 1];
-        var packages = PackageInfo.GetAllRegisteredPackages()
+        var packages = UnityEditor.PackageManager.PackageInfo.GetAllRegisteredPackages()
             .Where(p => p.name.StartsWith("com.gonglei.ggframework.", StringComparison.Ordinal))
             .Select(p => p.name + " " + p.version + " " + p.source)
             .OrderBy(line => line).ToArray();
