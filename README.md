@@ -73,6 +73,12 @@ Demo 的 **Play Showcase** 和 Windows Player 默认进入 `ClientStartup.unity`
 
 ## 运行期独立验收
 
+### 运行期 0.1.0-preview.1 公开 Git 验收
+
+2026-12-14，Unity `6000.7.0f1`。先按[候选提交 655730c](https://github.com/gonglei007/GGFramework-GGClient/commit/655730ce3577d6776933671047d7cf565349e41f)，再按上方三个包各自的发布标签，分别从六个空工程安装。[六种组合](Validation/README.md#在空工程复现)的包集合、版本、锁文件提交、Edit Mode 测试和两端行为检查均通过。完整组合通过 **40/40** 项测试（含 3 项跨包测试），Editor 与 Windows x64 Mono Player 各 **15/15**。覆盖启动资源交接、换账号时同时取消切场与恢复、父作用域清理期间拒绝旧任务的同步结果。
+
+另用同一完整工程保留 `Library` 和原锁文件，从 `38de9aa` 切到三个发布标签，再退回 `38de9aa`。Core 和 ClientStartup 始终固定在 `v0.4.0-preview.3` 和 `v0.1.0-preview.2`。三个阶段仅运行各版本自带的包级测试，依次通过 **26/26、37/37、26/26**，各阶段 Editor 与 Player 的行为检查均为 **15/15**。回退后锁文件与切换前完全一致。旧提交缺少本版的清理修复，回退仅用于兼容排查。
+
 ### 开发提交 38de9aa 的本地路径组合
 
 Unity 6000.7.0f1 空工程只安装 Core、Runtime、Flow 和 Recovery 以及 Unity 测试依赖。三个包的 Edit Mode 测试 14/14 通过。Editor 与 Windows x64 Mono Player 各通过 8/8 项检查，覆盖启动、挂起、恢复、流程失败回退、瞬时故障恢复、换会话、重启和重复停止。
