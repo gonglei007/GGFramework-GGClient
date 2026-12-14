@@ -2,6 +2,8 @@
 
 GGFramework 的客户端流程模块。通过独立 UPM 包组合启动、运行、流程切换与恢复。宿主定义服务、场景和业务规则，单机可完全省去认证和网络适配器。
 
+[框架迭代计划与当前任务](https://github.com/gonglei007/GGFramework-Docs/blob/main/roadmap/project-milestone-backlog.md)
+
 ## 选择客户端包
 
 | 包 | 依赖 | 用途 |
