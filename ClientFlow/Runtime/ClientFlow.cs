@@ -48,7 +48,8 @@ namespace GGFramework.GGClient.Flow
             try
             {
                 T result = await prepare(next);
-                next.Scope.Cancellation.ThrowIfCancellationRequested();
+                // A parent's cleanup callback can finish the loader before cancellation reaches this child.
+                if (!next.Scope.IsCurrent) throw new OperationCanceledException(next.Scope.Cancellation);
                 var previous = active;
                 active = next.Scope;
                 value = result;

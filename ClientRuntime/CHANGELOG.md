@@ -1,0 +1,9 @@
+# ClientRuntime 版本记录
+
+## 0.1.0-preview.1 · 2026-12-14
+
+首个公开预览版，Git 标签 `runtime-v0.1.0-preview.1`。只依赖 Core。独立注册模块，启动失败时回滚已经取得的资源。按模块顺序初始化和恢复，逆序挂起和停止。换账号时释放旧会话和子场景，保留全局服务。
+
+补测多个模块清理同时失败、清理异常后新会话仍可用，共 9 项包级测试。
+
+最低 Unity 6000.7，验证目标为 6000.7.0f1 的 Windows Editor 和 Windows x64 Mono Player。[安装与 API](README.md) · [发布页](https://github.com/gonglei007/GGFramework-GGClient/releases/tag/runtime-v0.1.0-preview.1)

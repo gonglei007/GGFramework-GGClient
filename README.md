@@ -11,7 +11,7 @@ GGFramework 的客户端流程模块。通过独立 UPM 包组合启动、运行
 | [ClientFlow](ClientFlow/README.md) | ClientRuntime | 异步准备、进度、取消和失败回退 |
 | [ClientRecovery](ClientRecovery/README.md) | ClientRuntime | 会话内合并恢复请求、有限重试和重新登录决策 |
 
-后三个包的 UPM 版本均为 `0.1.0-preview.1`，通过 Git 提交安装。已有 v0.1.0-preview.1 和 v0.1.0-preview.2 标签仅对应 ClientStartup。
+三个运行期包的 UPM 版本均为 `0.1.0-preview.1`，分别使用 [runtime-v0.1.0-preview.1](https://github.com/gonglei007/GGFramework-GGClient/releases/tag/runtime-v0.1.0-preview.1)、[flow-v0.1.0-preview.1](https://github.com/gonglei007/GGFramework-GGClient/releases/tag/flow-v0.1.0-preview.1) 和 [recovery-v0.1.0-preview.1](https://github.com/gonglei007/GGFramework-GGClient/releases/tag/recovery-v0.1.0-preview.1)。无前缀的 v0.1.0-preview.1 和 v0.1.0-preview.2 标签仅对应 ClientStartup。[六种安装组合与原地回退](Validation/README.md)
 
 ```mermaid
 flowchart LR
@@ -72,6 +72,8 @@ Demo 的 **Play Showcase** 和 Windows Player 默认进入 `ClientStartup.unity`
 模块可以独立体验。Editor 使用 **GGFramework → Demo → Modules** 下的 **Play Feature Lobby** 和 **Play UGUI Sample**。Windows Player 分别使用 `--showcase-lobby` 和 `--ugui`。UGUI 返回时回到启动场景。
 
 ## 运行期独立验收
+
+### 开发提交 38de9aa 的本地路径组合
 
 Unity 6000.7.0f1 空工程只安装 Core、Runtime、Flow 和 Recovery 以及 Unity 测试依赖。三个包的 Edit Mode 测试 14/14 通过。Editor 与 Windows x64 Mono Player 各通过 8/8 项检查，覆盖启动、挂起、恢复、流程失败回退、瞬时故障恢复、换会话、重启和重复停止。
 

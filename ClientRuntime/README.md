@@ -1,17 +1,19 @@
 # ClientRuntime 0.1.0-preview.1
 
-在 Unity 6000.7 的 Packages/manifest.json 中添加 Core 和 Runtime。Flow 与 Recovery 是可选包，未使用时删去相应行。这里的 main 用于试装，团队项目请把新包的 main 换成同一个已验证的完整提交 SHA，提交 Unity 生成的 packages-lock.json。
+## 通过公开 Git 安装
+
+Unity 6000.7 及以上。将下面的依赖合并到宿主的 `Packages/manifest.json`。只依赖 Core。独立注册模块，启动失败时回滚已经取得的资源。按模块顺序初始化和恢复，逆序挂起和停止。换账号时释放旧会话和子场景，保留全局服务。
 
 ```json
 {
   "dependencies": {
     "com.gonglei.ggframework.core": "https://github.com/gonglei007/GGFramework-Core.git#v0.4.0-preview.3",
-    "com.gonglei.ggframework.ggclient.runtime": "https://github.com/gonglei007/GGFramework-GGClient.git?path=/ClientRuntime#main",
-    "com.gonglei.ggframework.ggclient.flow": "https://github.com/gonglei007/GGFramework-GGClient.git?path=/ClientFlow#main",
-    "com.gonglei.ggframework.ggclient.recovery": "https://github.com/gonglei007/GGFramework-GGClient.git?path=/ClientRecovery#main"
+    "com.gonglei.ggframework.ggclient.runtime": "https://github.com/gonglei007/GGFramework-GGClient.git?path=/ClientRuntime#runtime-v0.1.0-preview.1"
   }
 }
 ```
+
+核对 `packages-lock.json` 中各项的 `source` 为 `git`、`version` 以所选标签结尾，`hash` 对应标签指向的提交。将锁文件一同纳入版本控制。[版本变化](CHANGELOG.md) · [组合安装与回退](https://github.com/gonglei007/GGFramework-GGClient/blob/runtime-v0.1.0-preview.1/Validation/README.md)
 
 ## 注册、运行与停止
 
@@ -46,7 +48,7 @@ client.Stop();
 
 `Root` 与 `Session` 由客户端管理。全局模块资源跨会话保留。可用 `client.Session.CreateChild("Level")` 建立提前结束的子作用域。整个子树先使代次令牌失效，再通知取消和逆序释放。
 
-若同时安装 [ClientStartup](../ClientStartup/README.md)，在确认目标大厅就绪、请求仍属于当前尝试后交接。
+若同时安装 [ClientStartup](https://github.com/gonglei007/GGFramework-GGClient/blob/v0.1.0-preview.2/ClientStartup/README.md)，在确认目标大厅就绪、请求仍属于当前尝试后交接。
 
 ```csharp
 if (startup.TryTakeHandoff(result, out var handoff))

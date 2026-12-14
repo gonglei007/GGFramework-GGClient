@@ -1,6 +1,24 @@
 # ClientFlow 0.1.0-preview.1
 
-依赖 ClientRuntime，按[安装说明](../ClientRuntime/README.md)添加 Core、Runtime 和 Flow。每次用户会话创建自己的流程实例。类型 T 是业务交接值，可使用场景句柄、关卡数据或页面标识。
+## 通过公开 Git 安装
+
+Unity 6000.7 及以上。将下面的依赖合并到宿主的 `Packages/manifest.json`。依赖 ClientRuntime，可独立于 ClientRecovery 使用。准备阶段提供上一流程数据、进度和资源作用域。失败或取消时保持原场景，成功后提交新场景并报告旧场景的清理异常。
+
+```json
+{
+  "dependencies": {
+    "com.gonglei.ggframework.core": "https://github.com/gonglei007/GGFramework-Core.git#v0.4.0-preview.3",
+    "com.gonglei.ggframework.ggclient.runtime": "https://github.com/gonglei007/GGFramework-GGClient.git?path=/ClientRuntime#runtime-v0.1.0-preview.1",
+    "com.gonglei.ggframework.ggclient.flow": "https://github.com/gonglei007/GGFramework-GGClient.git?path=/ClientFlow#flow-v0.1.0-preview.1"
+  }
+}
+```
+
+核对 `packages-lock.json` 中各项的 `source` 为 `git`、`version` 以所选标签结尾，`hash` 对应标签指向的提交。将锁文件一同纳入版本控制。[版本变化](CHANGELOG.md) · [组合安装与回退](https://github.com/gonglei007/GGFramework-GGClient/blob/flow-v0.1.0-preview.1/Validation/README.md)
+
+## 接入
+
+每次会话创建一个流程实例。以下示例中的 `client` 是已启动的 [GameClient](https://github.com/gonglei007/GGFramework-GGClient/blob/runtime-v0.1.0-preview.1/ClientRuntime/README.md)。
 
 ```csharp
 using GGFramework.GGClient.Flow;

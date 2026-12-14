@@ -60,10 +60,11 @@ namespace GGFramework.GGClient.Recovery
                 Attempts = 0;
                 while (true)
                 {
-                    cancellation.ThrowIfCancellationRequested();
+                    if (!session.IsCurrent) throw new OperationCanceledException(cancellation);
                     Attempts++;
                     var result = await restore(cancellation);
-                    cancellation.ThrowIfCancellationRequested();
+                    // Generation invalidation precedes cancellation during reverse parent cleanup.
+                    if (!session.IsCurrent) throw new OperationCanceledException(cancellation);
                     if (result != RecoveryResult.Retry || !policy.CanRetry(Attempts - 1))
                     {
                         completion.TrySetResult(result == RecoveryResult.Retry ? RecoveryResult.Exhausted : result);
