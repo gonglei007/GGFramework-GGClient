@@ -85,6 +85,14 @@ Unity 6000.7.0f1 空工程只安装 Core、Runtime、Flow 和 Recovery 以及 Un
 
 ## 验收
 
+### Demo 运行期标签切换远端回归
+
+2026-12-14，Demo `main` 提交 [`b3b91c9`](https://github.com/gonglei007/GGFramework-Demo/commit/b3b91c9ea3863b1fd7286ac7bb6f7012560945e4) 将 ClientRuntime、ClientFlow 和 ClientRecovery 从开发提交 `38de9aa` 切换到各自的 `0.1.0-preview.1` 标签。[Demo 锁文件](https://github.com/gonglei007/GGFramework-Demo/blob/b3b91c9ea3863b1fd7286ac7bb6f7012560945e4/unity_project/Packages/packages-lock.json)中三个包均解析到 [`655730c`](https://github.com/gonglei007/GGFramework-GGClient/commit/655730ce3577d6776933671047d7cf565349e41f)。
+
+一次性 Windows runner 使用 Unity `6000.7.0f1` 完成远端回归，**11/11 阶段通过**。启动与运行期断言在 Editor（`editor-startup`）通过 **33/33**，在 Windows x64 Mono Player（`player-startup`）通过 **33/33**。两端均覆盖离线启动、联机会话交接、旧回调隔离、初始化失败回滚、切场回退、503 重试和换账号清理。
+
+Edit Mode **215/215**，其中三个运行期包共 25 项测试，包含新增的 11 项边界测试。音频 Play Mode **15/15**。[GitHub Actions](https://github.com/gonglei007/GGFramework-Demo/actions/runs/49210889709) · [实际 Unity 作业](https://github.com/gonglei007/GGFramework-Demo/actions/runs/49210889709/job/151409379436) · [Demo 验收记录](https://github.com/gonglei007/GGFramework-Demo/blob/7313db09d2b115728aa680d85155b3d200ab0004/documents/showcase-verification.md#ggclient-运行期标签切换远端-unity-regression)
+
 ### GGClient 运行期远端回归
 
 2026-12-14，Demo `main` 提交 [`797f11c`](https://github.com/gonglei007/GGFramework-Demo/commit/797f11c991f63fe143a973470298fa2375922ba7) 在一次性 Windows runner 上使用 Unity `6000.7.0f1` 完成回归，**11/11 阶段通过**。Editor 和 Windows x64 Mono Player 的启动与运行期断言各 **33/33**，包含原有 25 项启动检查和新增 8 项运行期检查。[GitHub Actions](https://github.com/gonglei007/GGFramework-Demo/actions/runs/49197932375) · [实际 Unity 作业](https://github.com/gonglei007/GGFramework-Demo/actions/runs/49197932375/job/151349859489) · [Demo 验收记录](https://github.com/gonglei007/GGFramework-Demo/blob/70129401183b77763ca95d87c97970f0cf294e4e/documents/showcase-verification.md#ggclient-运行期远端-unity-regression)
