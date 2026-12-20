@@ -2,6 +2,10 @@
 
 GGFramework 的客户端流程模块。通过独立 UPM 包组合启动、运行、流程切换与恢复。宿主定义服务、场景和业务规则，单机可完全省去认证和网络适配器。
 
+[![ClientStartup v0.1.0-preview.2](https://img.shields.io/badge/ClientStartup-v0.1.0--preview.2-2563eb)](https://github.com/gonglei007/GGFramework-GGClient/releases/tag/v0.1.0-preview.2) [![ClientRuntime v0.1.0-preview.1](https://img.shields.io/badge/ClientRuntime-v0.1.0--preview.1-2563eb)](https://github.com/gonglei007/GGFramework-GGClient/releases/tag/runtime-v0.1.0-preview.1) [![ClientFlow v0.1.0-preview.1](https://img.shields.io/badge/ClientFlow-v0.1.0--preview.1-2563eb)](https://github.com/gonglei007/GGFramework-GGClient/releases/tag/flow-v0.1.0-preview.1) [![ClientRecovery v0.1.0-preview.1](https://img.shields.io/badge/ClientRecovery-v0.1.0--preview.1-2563eb)](https://github.com/gonglei007/GGFramework-GGClient/releases/tag/recovery-v0.1.0-preview.1)
+
+**[发布状态](https://github.com/gonglei007/GGFramework-Docs/blob/main/roadmap/package-status.md#ggclient)**　四个包均为公开预览。ClientStartup 单独发布，三个运行期包分别使用带包名前缀的标签。
+
 [框架迭代计划与当前任务](https://github.com/gonglei007/GGFramework-Docs/blob/main/roadmap/project-milestone-backlog.md)
 
 ## 选择客户端包
