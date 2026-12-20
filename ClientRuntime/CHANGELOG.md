@@ -1,5 +1,9 @@
 # ClientRuntime 版本记录
 
+## 0.1.0 · 2026-12-20
+
+最低版本调整为 Unity 6000.3.13f1。新增 ClientTaskSlot、ClientScope.Run 扩展与 ScopedPlayback<TClip>，保留原有 ClientScope 和 GameClient 接口。没有新增 UPM 依赖。
+
 ## 0.1.0-preview.1 · 2026-12-14
 
 首个公开预览版，Git 标签 `runtime-v0.1.0-preview.1`。只依赖 Core。独立注册模块，启动失败时回滚已经取得的资源。按模块顺序初始化和恢复，逆序挂起和停止。换账号时释放旧会话和子场景，保留全局服务。

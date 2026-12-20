@@ -4,18 +4,23 @@ param(
     [Parameter(Mandatory)][string]$Unity,
     [Parameter(Mandatory)][string]$Output,
     [Parameter(Mandatory)][ValidatePattern('^[a-f0-9]{40}$')][string]$Revision,
-    [ValidateSet('Candidate','Tags','Migration')][string]$Mode = 'Candidate',
+    [ValidateSet('Candidate','Tags','Migration','RuntimeRelease')][string]$Mode = 'Candidate',
     [ValidateSet('Runtime','Flow','Recovery','Trio','StartupRuntime','All')][string]$Combination = 'All'
 )
 $ErrorActionPreference = 'Stop'
 $Unity = (Resolve-Path -LiteralPath $Unity).Path
-if (!(Get-Item $Unity).VersionInfo.ProductVersion.StartsWith('6000.7.0f1')) { throw 'Expected Unity 6000.7.0f1' }
+if ($Mode -eq 'RuntimeRelease' -and $Combination -ne 'Runtime') { throw 'RuntimeRelease requires Runtime' }
+$editorVersion = '6000.7.0f1'
+if ($Mode -in 'Candidate','RuntimeRelease' -and $Combination -eq 'Runtime' -and (Get-Item $Unity).VersionInfo.ProductVersion.StartsWith('6000.3.13f1')) {
+    $editorVersion = '6000.3.13f1'
+}
+if (!(Get-Item $Unity).VersionInfo.ProductVersion.StartsWith($editorVersion)) { throw "Expected Unity $editorVersion" }
 if ($Mode -eq 'Migration' -and $Combination -ne 'All') { throw 'Migration uses All' }
 $root = [IO.Path]::GetFullPath((Join-Path $Output "$Mode-$Combination"))
 if (Test-Path $root) { throw "Use a fresh output folder: $root" }
 $project = "$root/Host"
 New-Item -ItemType Directory -Path "$project/Assets/Editor","$project/Packages","$project/ProjectSettings" -Force | Out-Null
-'m_EditorVersion: 6000.7.0f1' | Set-Content "$project/ProjectSettings/ProjectVersion.txt"
+"m_EditorVersion: $editorVersion" | Set-Content "$project/ProjectSettings/ProjectVersion.txt"
 $prefix = 'com.gonglei.ggframework.'
 $clientUrl = 'https://github.com/gonglei007/GGFramework-GGClient.git?path=/Client'
 $coreUrl = 'https://github.com/gonglei007/GGFramework-Core.git#v0.4.0-preview.3'
@@ -76,6 +81,7 @@ function Test-ProbePhase([string]$Phase, [string]$Previous = '') {
         'com.unity.modules.unitywebrequesttexture'='1.0.0'
     }
     $expected = @{ ($prefix+'core')='7bb636fafc54521676da4e7ac08a7d98e4ad9876' }
+    if ($Phase -in 'Candidate','RuntimeRelease') { $counts.Runtime = 13 }
     $versions = @{ ($prefix+'core')='0.4.0-preview.3' }
     $assemblies = @{}
     if ($cross) { $assemblies['ClientIntegration.Tests.dll'] = $cross }
@@ -85,13 +91,14 @@ function Test-ProbePhase([string]$Phase, [string]$Previous = '') {
         $id = $prefix + 'ggclient.' + $slug
         $testables += $id
         $assemblies["GGFramework.GGClient.$part.Tests.dll"] = $counts[$part]
-        $versions[$id] = '0.1.0-preview.1'
+        $versions[$id] = if ($Phase -in 'Candidate','RuntimeRelease' -and $part -eq 'Runtime') { '0.1.0' } else { '0.1.0-preview.1' }
         $expected[$id] = if ($legacy) { $oldSha } else { $Revision }
         $pin = if ($part -eq 'Startup') {
             $expected[$id] = '74628d0aa0b03358f5da8c00f579762f3ce4746e'
             $versions[$id] = '0.1.0-preview.2'
             'v0.1.0-preview.2'
-        } elseif ($Phase -eq 'Tags') { "$slug-v0.1.0-preview.1" }
+        } elseif ($Phase -eq 'RuntimeRelease') { 'runtime-v0.1.0' }
+        elseif ($Phase -eq 'Tags') { "$slug-v0.1.0-preview.1" }
         else { $expected[$id] }
         $deps[$id] = "$clientUrl$part#$pin"
     }

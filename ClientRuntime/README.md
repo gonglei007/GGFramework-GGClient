@@ -1,19 +1,31 @@
-# ClientRuntime 0.1.0-preview.1
+# ClientRuntime 0.1.0
+
+当前源码支持 Unity 6000.3.13f1 起，依赖 Core 0.4.0-preview.3。可从本地 package.json 安装。其他 GGClient 包各自声明最低版本。
+
+## 短期任务与播放
+
+| 机制 | 应用策略 | 兼容约束 |
+| --- | --- | --- |
+| ClientTaskSlot.Begin 创建或替换任务，父作用域释放时子任务失效 | 宿主选择父作用域和发起时机，完成时释放返回的作用域 | 主线程使用。清理可重入，使用返回值前检查 IsCurrent。旧任务清理抛错时可用 Current 检查新任务 |
+| ClientScope.Run 绑定 Unity 协程，取消时停止 | 宿主决定何时结束作用域 | 协程结束后作用域仍有效，可继续持有播放结果 |
+| ScopedPlayback<TClip> 管理单路播放的替换、焦点及取消 | 由宿主注入播放、释放与焦点回调，每帧传入 Update(playing) | 每个独立播放器使用一个实例。TryPlay 返回 false 时调用方回收迟到资源。正常播完只恢复焦点，Cancel 释放资源。释放回调应能处理尚未加载的情况 |
+
+在项目 manifest 的 testables 中加入本包，安装 Unity Test Framework 1.6.0，运行 Edit Mode 的 GGFramework.GGClient.Runtime.Tests。当前版本包含 13 个测试。
 
 ## 通过公开 Git 安装
 
-Unity 6000.7 及以上。将下面的依赖合并到宿主的 `Packages/manifest.json`。只依赖 Core。独立注册模块，启动失败时回滚已经取得的资源。按模块顺序初始化和恢复，逆序挂起和停止。换账号时释放旧会话和子场景，保留全局服务。
+Unity 6000.3.13f1 及以上。将下面的依赖合并到宿主的 `Packages/manifest.json`。只依赖 Core。独立注册模块，启动失败时回滚已经取得的资源。按模块顺序初始化和恢复，逆序挂起和停止。换账号时释放旧会话和子场景，保留全局服务。
 
 ```json
 {
   "dependencies": {
     "com.gonglei.ggframework.core": "https://github.com/gonglei007/GGFramework-Core.git#v0.4.0-preview.3",
-    "com.gonglei.ggframework.ggclient.runtime": "https://github.com/gonglei007/GGFramework-GGClient.git?path=/ClientRuntime#runtime-v0.1.0-preview.1"
+    "com.gonglei.ggframework.ggclient.runtime": "https://github.com/gonglei007/GGFramework-GGClient.git?path=/ClientRuntime#runtime-v0.1.0"
   }
 }
 ```
 
-核对 `packages-lock.json` 中各项的 `source` 为 `git`、`version` 以所选标签结尾，`hash` 对应标签指向的提交。将锁文件一同纳入版本控制。[版本变化](CHANGELOG.md) · [组合安装与回退](https://github.com/gonglei007/GGFramework-GGClient/blob/runtime-v0.1.0-preview.1/Validation/README.md)
+核对 `packages-lock.json` 中各项的 `source` 为 `git`、`version` 以所选标签结尾，`hash` 对应标签指向的提交。将锁文件一同纳入版本控制。[版本变化](CHANGELOG.md) · [组合安装与回退](https://github.com/gonglei007/GGFramework-GGClient/blob/runtime-v0.1.0/Validation/README.md)
 
 ## 注册、运行与停止
 
@@ -48,7 +60,7 @@ client.Stop();
 
 `Root` 与 `Session` 由客户端管理。全局模块资源跨会话保留。可用 `client.Session.CreateChild("Level")` 建立提前结束的子作用域。整个子树先使代次令牌失效，再通知取消和逆序释放。
 
-若同时安装 [ClientStartup](https://github.com/gonglei007/GGFramework-GGClient/blob/v0.1.0-preview.2/ClientStartup/README.md)，在确认目标大厅就绪、请求仍属于当前尝试后交接。
+若同时安装 [ClientStartup](https://github.com/gonglei007/GGFramework-GGClient/blob/v0.1.0/ClientStartup/README.md)，在确认目标大厅就绪、请求仍属于当前尝试后交接。
 
 ```csharp
 if (startup.TryTakeHandoff(result, out var handoff))

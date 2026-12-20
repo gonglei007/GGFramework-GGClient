@@ -2,7 +2,7 @@
 
 GGFramework 的客户端流程模块。通过独立 UPM 包组合启动、运行、流程切换与恢复。宿主定义服务、场景和业务规则，单机可完全省去认证和网络适配器。
 
-[![ClientStartup v0.1.0-preview.2](https://img.shields.io/badge/ClientStartup-v0.1.0--preview.2-2563eb)](https://github.com/gonglei007/GGFramework-GGClient/releases/tag/v0.1.0-preview.2) [![ClientRuntime v0.1.0-preview.1](https://img.shields.io/badge/ClientRuntime-v0.1.0--preview.1-2563eb)](https://github.com/gonglei007/GGFramework-GGClient/releases/tag/runtime-v0.1.0-preview.1) [![ClientFlow v0.1.0-preview.1](https://img.shields.io/badge/ClientFlow-v0.1.0--preview.1-2563eb)](https://github.com/gonglei007/GGFramework-GGClient/releases/tag/flow-v0.1.0-preview.1) [![ClientRecovery v0.1.0-preview.1](https://img.shields.io/badge/ClientRecovery-v0.1.0--preview.1-2563eb)](https://github.com/gonglei007/GGFramework-GGClient/releases/tag/recovery-v0.1.0-preview.1)
+[![ClientStartup v0.1.0-preview.2](https://img.shields.io/badge/ClientStartup-v0.1.0--preview.2-2563eb)](https://github.com/gonglei007/GGFramework-GGClient/releases/tag/v0.1.0-preview.2) [![ClientRuntime v0.1.0](https://img.shields.io/badge/ClientRuntime-v0.1.0-2563eb)](https://github.com/gonglei007/GGFramework-GGClient/releases/tag/runtime-v0.1.0) [![ClientFlow v0.1.0-preview.1](https://img.shields.io/badge/ClientFlow-v0.1.0--preview.1-2563eb)](https://github.com/gonglei007/GGFramework-GGClient/releases/tag/flow-v0.1.0-preview.1) [![ClientRecovery v0.1.0-preview.1](https://img.shields.io/badge/ClientRecovery-v0.1.0--preview.1-2563eb)](https://github.com/gonglei007/GGFramework-GGClient/releases/tag/recovery-v0.1.0-preview.1)
 
 **[发布状态](https://github.com/gonglei007/GGFramework-Docs/blob/main/roadmap/package-status.md#ggclient)**　四个包均为公开预览。ClientStartup 单独发布，三个运行期包分别使用带包名前缀的标签。
 
@@ -13,11 +13,11 @@ GGFramework 的客户端流程模块。通过独立 UPM 包组合启动、运行
 | 包 | 依赖 | 用途 |
 | --- | --- | --- |
 | [ClientStartup](ClientStartup/README.md) | Core | 启动阶段、失败清理、成功交接 |
-| [ClientRuntime](ClientRuntime/README.md) | Core | 模块生命周期、前后台、重启与会话资源管理 |
+| [ClientRuntime](ClientRuntime/README.md) | Core | 模块生命周期、前后台、重启与会话资源管理。0.1.0 新增任务替换和播放生命周期，最低 Unity 6000.3.13f1 |
 | [ClientFlow](ClientFlow/README.md) | ClientRuntime | 异步准备、进度、取消和失败回退 |
 | [ClientRecovery](ClientRecovery/README.md) | ClientRuntime | 会话内合并恢复请求、有限重试和重新登录决策 |
 
-三个运行期包的 UPM 版本均为 `0.1.0-preview.1`，分别使用 [runtime-v0.1.0-preview.1](https://github.com/gonglei007/GGFramework-GGClient/releases/tag/runtime-v0.1.0-preview.1)、[flow-v0.1.0-preview.1](https://github.com/gonglei007/GGFramework-GGClient/releases/tag/flow-v0.1.0-preview.1) 和 [recovery-v0.1.0-preview.1](https://github.com/gonglei007/GGFramework-GGClient/releases/tag/recovery-v0.1.0-preview.1)。无前缀的 v0.1.0-preview.1 和 v0.1.0-preview.2 标签仅对应 ClientStartup。[六种安装组合与原地回退](Validation/README.md)
+ClientRuntime 已发布 [0.1.0](ClientRuntime/README.md)，最低 Unity 6000.3.13f1。此前三个运行期包的 UPM 版本均为 `0.1.0-preview.1`，分别使用 [runtime-v0.1.0-preview.1](https://github.com/gonglei007/GGFramework-GGClient/releases/tag/runtime-v0.1.0-preview.1)、[flow-v0.1.0-preview.1](https://github.com/gonglei007/GGFramework-GGClient/releases/tag/flow-v0.1.0-preview.1) 和 [recovery-v0.1.0-preview.1](https://github.com/gonglei007/GGFramework-GGClient/releases/tag/recovery-v0.1.0-preview.1)。无前缀的 v0.1.0-preview.1 和 v0.1.0-preview.2 标签仅对应 ClientStartup。[六种安装组合与原地回退](Validation/README.md)
 
 ```mermaid
 flowchart LR
