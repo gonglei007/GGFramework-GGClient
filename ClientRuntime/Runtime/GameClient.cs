@@ -14,7 +14,7 @@ namespace GGFramework.GGClient.Runtime
         private bool disposed;
 
         public ClientState State { get; private set; }
-        // Root and Session remain available to existing Flow and Recovery consumers.
+        // Concrete handles remain available for compatibility. Prefer borrowed contexts.
         public IClientContext RootContext => Root;
         public IClientContext SessionContext => Session;
         public ClientScope Root { get; private set; }
@@ -47,7 +47,7 @@ namespace GGFramework.GGClient.Runtime
                 foreach (var module in modules)
                 {
                     StartingModule = module.Name;
-                    await module.Start(run.CreateChild(module.Name));
+                    await module.Start(run.CreateChild(module.Name, clientOwned: true));
                     run.Cancellation.ThrowIfCancellationRequested();
                     StartedCount++;
                 }

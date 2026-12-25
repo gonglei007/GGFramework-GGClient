@@ -26,14 +26,16 @@ namespace GGFramework.GGClient.Recovery
     /// <summary>One coordinator per session and recovery operation. Concurrent callers join the same attempt.</summary>
     public sealed class ClientRecovery
     {
-        private readonly ClientScope session;
+        private readonly IClientContext session;
         private readonly RetryPolicy policy;
         private Task<RecoveryResult> pending;
 
         public int Attempts { get; private set; }
         public bool IsRecovering => pending != null && session.IsCurrent;
 
-        public ClientRecovery(ClientScope session, RetryPolicy policy)
+        public ClientRecovery(ClientScope session, RetryPolicy policy) : this((IClientContext)session, policy) { }
+
+        public ClientRecovery(IClientContext session, RetryPolicy policy)
         {
             this.session = session ?? throw new ArgumentNullException(nameof(session));
             this.policy = policy ?? throw new ArgumentNullException(nameof(policy));

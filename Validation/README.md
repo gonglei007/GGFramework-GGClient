@@ -1,11 +1,13 @@
 # GGClient 运行期安装、验证与回退
 
-## ClientRuntime 0.1.1
+## ClientRuntime 0.1.2
+
+当前 RuntimeRelease 为 16 项，Candidate / All 为 49 项。旧 Tags 与 Migration 保持历史版本和计数。
 
 使用 ClientRuntime 的[正式安装示例](../ClientRuntime/README.md)。验证标签时使用下方命令。发布前用 Candidate 和候选提交的完整 SHA。Tags 与 Migration 保留旧版回退矩阵。
 
 ```powershell
-$sha = git rev-parse 'runtime-v0.1.1^{commit}'
+$sha = git rev-parse 'runtime-v0.1.2^{commit}'
 ./Validation/Test-Packages.ps1 -Unity E:/UnityEditors/6000.3.13f1/Editor/Unity.exe -Output E:/UnityChecks/runtime-010 -Revision $sha -Mode RuntimeRelease -Combination Runtime
 ```
 

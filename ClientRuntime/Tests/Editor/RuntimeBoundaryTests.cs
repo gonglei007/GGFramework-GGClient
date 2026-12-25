@@ -8,6 +8,29 @@ namespace GGFramework.GGClient.Runtime.Tests
     public class RuntimeBoundaryTests
     {
         [Test]
+        public async Task ModuleCannotEndItsOwnLifetimeWhileClientKeepsRunning()
+        {
+            ClientScope module = null;
+            int released = 0;
+            using var client = new GameClient().Use("owned", scope =>
+            {
+                module = scope;
+                scope.Defer("module", () => released++);
+                Assert.Throws<InvalidOperationException>(scope.Dispose);
+                return Task.CompletedTask;
+            });
+            await client.StartAsync();
+            Assert.Throws<InvalidOperationException>(module.Dispose);
+            client.ReplaceSession();
+            Assert.IsTrue(module.IsCurrent);
+            Assert.AreEqual(0, released);
+            client.Stop();
+            Assert.IsFalse(module.IsCurrent);
+            module.Dispose();
+            Assert.AreEqual(1, released);
+        }
+
+        [Test]
         public async Task BorrowersCannotEndClientLifetimes()
         {
             using var client = new GameClient();

@@ -8,6 +8,23 @@ namespace GGFramework.GGClient.Recovery.Tests
     public class RecoveryBoundaryTests
     {
         [Test]
+        public async Task BorrowedContextCancelsPendingRecoveryWithoutStoppingRoot()
+        {
+            using var client = new GameClient();
+            await client.StartAsync();
+            var old = client.SessionContext;
+            var recovery = new ClientRecovery(old, new RetryPolicy(1, 0));
+            var delayed = new TaskCompletionSource<RecoveryResult>();
+            var result = recovery.RecoverAsync(_ => delayed.Task);
+            client.ReplaceSession();
+            Assert.IsTrue(result.IsCanceled);
+            delayed.SetResult(RecoveryResult.Retry);
+            Assert.AreEqual(1, recovery.Attempts);
+            Assert.IsFalse(old.IsCurrent);
+            Assert.IsTrue(client.RootContext.IsCurrent && client.SessionContext.IsCurrent);
+        }
+
+        [Test]
         public async Task NextRecoveryAfterSuccessHasAnIndependentBudget()
         {
             using var session = new ClientScope("session");

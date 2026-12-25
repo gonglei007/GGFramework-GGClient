@@ -1,5 +1,9 @@
 # ClientRecovery 版本记录
 
+## 0.1.0-preview.2
+
+推荐传入 GameClient.SessionContext，保留 ClientScope 构造函数以兼容现有调用。会话失效时取消待完成的恢复，根作用域不受影响。
+
 ## 0.1.0-preview.1 · 2026-12-14
 
 首个公开预览版，Git 标签 `recovery-v0.1.0-preview.1`。依赖 ClientRuntime，可独立于 ClientFlow 使用。同一实例的并发调用合并为一次恢复。只对明确返回 Retry 的操作有限重试，认证失效时返回 LoginRequired，由宿主决定后续流程。

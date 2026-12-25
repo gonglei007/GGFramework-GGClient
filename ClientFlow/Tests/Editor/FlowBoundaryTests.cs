@@ -8,6 +8,33 @@ namespace GGFramework.GGClient.Flow.Tests
     public class FlowBoundaryTests
     {
         [Test]
+        public async Task ExitReplacingSessionCannotReturnAnAlreadyRetiredStage()
+        {
+            using var client = new GameClient();
+            await client.StartAsync();
+            using var flow = new ClientFlow<string>(client.SessionContext);
+            await flow.SwitchAsync("previous", stage =>
+            {
+                stage.Context.Defer("logout", () => client.ReplaceSession());
+                return Task.FromResult("previous");
+            });
+            int releases = 0;
+            try
+            {
+                await flow.SwitchAsync("new", stage =>
+                {
+                    stage.Context.Defer("released", () => releases++);
+                    return Task.FromResult("new");
+                });
+                Assert.Fail("Returned a retired result");
+            }
+            catch (OperationCanceledException) { }
+            Assert.AreEqual(1, releases);
+            Assert.IsNull(flow.Current);
+            Assert.IsTrue(client.SessionContext.IsCurrent);
+        }
+
+        [Test]
         public async Task SwitchingAccountRejectsPendingSceneEvenWhenLoaderIgnoresCancellation()
         {
             using var client = new GameClient();

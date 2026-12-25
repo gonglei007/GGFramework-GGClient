@@ -1,5 +1,9 @@
 # ClientFlow 版本记录
 
+## 0.1.0-preview.2
+
+推荐传入 GameClient.SessionContext，保留 ClientScope 构造函数以兼容现有调用。准备资源时使用 stage.Context。旧场景退出中触发换号时，已失效的切换以取消结束。
+
 ## 0.1.0-preview.1 · 2026-12-14
 
 首个公开预览版，Git 标签 `flow-v0.1.0-preview.1`。依赖 ClientRuntime，可独立于 ClientRecovery 使用。准备阶段提供上一流程数据、进度和资源作用域。失败或取消时保持原场景，成功后提交新场景并报告旧场景的清理异常。

@@ -81,7 +81,7 @@ function Test-ProbePhase([string]$Phase, [string]$Previous = '') {
         'com.unity.modules.unitywebrequesttexture'='1.0.0'
     }
     $expected = @{ ($prefix+'core')='7bb636fafc54521676da4e7ac08a7d98e4ad9876' }
-    if ($Phase -in 'Candidate','RuntimeRelease') { $counts.Runtime = 15 }
+    if ($Phase -in 'Candidate','RuntimeRelease') { $counts.Runtime = 16; $counts.Flow = 8; $counts.Recovery = 10 }
     $versions = @{ ($prefix+'core')='0.4.0-preview.3' }
     $assemblies = @{}
     if ($cross) { $assemblies['ClientIntegration.Tests.dll'] = $cross }
@@ -91,13 +91,15 @@ function Test-ProbePhase([string]$Phase, [string]$Previous = '') {
         $id = $prefix + 'ggclient.' + $slug
         $testables += $id
         $assemblies["GGFramework.GGClient.$part.Tests.dll"] = $counts[$part]
-        $versions[$id] = if ($Phase -in 'Candidate','RuntimeRelease' -and $part -eq 'Runtime') { '0.1.1' } else { '0.1.0-preview.1' }
+        $versions[$id] = if ($Phase -in 'Candidate','RuntimeRelease' ) {
+            if ($part -eq 'Runtime') { '0.1.2' } else { '0.1.0-preview.2' }
+        } else { '0.1.0-preview.1' }
         $expected[$id] = if ($legacy) { $oldSha } else { $Revision }
         $pin = if ($part -eq 'Startup') {
             $expected[$id] = '74628d0aa0b03358f5da8c00f579762f3ce4746e'
             $versions[$id] = '0.1.0-preview.2'
             'v0.1.0-preview.2'
-        } elseif ($Phase -eq 'RuntimeRelease') { 'runtime-v0.1.1' }
+        } elseif ($Phase -eq 'RuntimeRelease') { 'runtime-v0.1.2' }
         elseif ($Phase -eq 'Tags') { "$slug-v0.1.0-preview.1" }
         else { $expected[$id] }
         $deps[$id] = "$clientUrl$part#$pin"

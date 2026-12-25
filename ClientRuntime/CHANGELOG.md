@@ -1,5 +1,9 @@
 # ClientRuntime 版本记录
 
+## 0.1.2
+
+模块作用域与根、会话一样由 GameClient 释放。模块自行释放活动作用域会抛出 InvalidOperationException。
+
 ## 0.1.1
 
 新增 IClientContext。保护根与会话的释放权，换会话时先创建新作用域，清理回调失败后仍能停止或重启。

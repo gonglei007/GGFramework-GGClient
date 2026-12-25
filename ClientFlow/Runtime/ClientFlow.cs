@@ -13,6 +13,8 @@ namespace GGFramework.GGClient.Flow
         }
 
         public T Previous { get; }
+        public IClientContext Context => Scope;
+        // Compatibility for callers that still need a concrete scope.
         public ClientScope Scope { get; }
         public float Progress { get; private set; }
 
@@ -31,7 +33,9 @@ namespace GGFramework.GGClient.Flow
         private ClientScope active;
         private T value;
 
-        public ClientFlow(ClientScope session) =>
+        public ClientFlow(ClientScope session) : this((IClientContext)session) { }
+
+        public ClientFlow(IClientContext session) =>
             lifetime = (session ?? throw new ArgumentNullException(nameof(session))).CreateChild("Flow");
 
         public T Current => active?.IsCurrent == true ? value : default;
@@ -57,6 +61,8 @@ namespace GGFramework.GGClient.Flow
                 // The new stage is committed. A teardown error cannot resurrect its predecessor.
                 try { previous?.Dispose(); }
                 catch (Exception error) { LastExitError = error; }
+                // Exit callbacks can stop the client or replace its session synchronously.
+                if (!next.Context.IsCurrent) throw new OperationCanceledException(next.Context.Cancellation);
                 return result;
             }
             catch (Exception error)

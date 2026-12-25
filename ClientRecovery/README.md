@@ -1,4 +1,6 @@
-# ClientRecovery 0.1.0-preview.1
+# ClientRecovery 0.1.0-preview.2
+
+推荐传入 GameClient.SessionContext，保留 ClientScope 构造函数以兼容现有调用。会话失效时取消待完成的恢复，根作用域不受影响。
 
 ## 通过公开 Git 安装
 
@@ -8,17 +10,17 @@ Unity 6000.7 及以上。将下面的依赖合并到宿主的 `Packages/manifest
 {
   "dependencies": {
     "com.gonglei.ggframework.core": "https://github.com/gonglei007/GGFramework-Core.git#v0.4.0-preview.3",
-    "com.gonglei.ggframework.ggclient.runtime": "https://github.com/gonglei007/GGFramework-GGClient.git?path=/ClientRuntime#runtime-v0.1.0-preview.1",
-    "com.gonglei.ggframework.ggclient.recovery": "https://github.com/gonglei007/GGFramework-GGClient.git?path=/ClientRecovery#recovery-v0.1.0-preview.1"
+    "com.gonglei.ggframework.ggclient.runtime": "https://github.com/gonglei007/GGFramework-GGClient.git?path=/ClientRuntime#runtime-v0.1.2",
+    "com.gonglei.ggframework.ggclient.recovery": "https://github.com/gonglei007/GGFramework-GGClient.git?path=/ClientRecovery#recovery-v0.1.0-preview.2"
   }
 }
 ```
 
-核对 `packages-lock.json` 中各项的 `source` 为 `git`、`version` 以所选标签结尾，`hash` 对应标签指向的提交。将锁文件一同纳入版本控制。[版本变化](CHANGELOG.md) · [组合安装与回退](https://github.com/gonglei007/GGFramework-GGClient/blob/recovery-v0.1.0-preview.1/Validation/README.md)
+核对 `packages-lock.json` 中各项的 `source` 为 `git`、`version` 以所选标签结尾，`hash` 对应标签指向的提交。将锁文件一同纳入版本控制。[版本变化](CHANGELOG.md) · [组合安装与回退](https://github.com/gonglei007/GGFramework-GGClient/blob/recovery-v0.1.0-preview.2/Validation/README.md)
 
 ## 接入
 
-同一会话下每一种恢复操作使用单独的协调器。以下示例中的 `client` 是已启动的 [GameClient](https://github.com/gonglei007/GGFramework-GGClient/blob/runtime-v0.1.0-preview.1/ClientRuntime/README.md)。
+同一会话下每一种恢复操作使用单独的协调器。以下示例中的 `client` 是已启动的 [GameClient](https://github.com/gonglei007/GGFramework-GGClient/blob/runtime-v0.1.2/ClientRuntime/README.md)。
 
 ```csharp
 using GGFramework.GGClient.Recovery;

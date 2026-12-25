@@ -80,7 +80,7 @@ namespace GGFramework.GGClient.Runtime
         {
             if (!IsCurrent) return;
             if (clientOwned)
-                throw new InvalidOperationException("Use GameClient.Stop or ReplaceSession for client-owned scopes.");
+                throw new InvalidOperationException("Use GameClient.Stop for modules and the root, or ReplaceSession for a session.");
             ReleaseOwned();
         }
 

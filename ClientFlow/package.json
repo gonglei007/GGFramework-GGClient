@@ -1,10 +1,10 @@
 {
   "name": "com.gonglei.ggframework.ggclient.flow",
-  "version": "0.1.0-preview.1",
+  "version": "0.1.0-preview.2",
   "displayName": "GGClient ClientFlow",
   "description": "Cancellable stage transitions with preparation, progress and rollback.",
   "unity": "6000.7",
   "dependencies": {
-    "com.gonglei.ggframework.ggclient.runtime": "0.1.0-preview.1"
+    "com.gonglei.ggframework.ggclient.runtime": "0.1.2"
   }
 }
