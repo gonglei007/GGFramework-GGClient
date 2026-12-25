@@ -14,6 +14,9 @@ namespace GGFramework.GGClient.Runtime
         private bool disposed;
 
         public ClientState State { get; private set; }
+        // Root and Session remain available to existing Flow and Recovery consumers.
+        public IClientContext RootContext => Root;
+        public IClientContext SessionContext => Session;
         public ClientScope Root { get; private set; }
         public ClientScope Session { get; private set; }
         public string StartingModule { get; private set; }
@@ -36,7 +39,7 @@ namespace GGFramework.GGClient.Runtime
             if (disposed) throw new ObjectDisposedException(nameof(GameClient));
             if (State != ClientState.Created && State != ClientState.Stopped && State != ClientState.Failed)
                 throw new InvalidOperationException("Cannot start from " + State);
-            var run = Root = new ClientScope("Client");
+            var run = Root = new ClientScope("Client", clientOwned: true);
             State = ClientState.Starting;
             LastError = null;
             try
@@ -49,7 +52,7 @@ namespace GGFramework.GGClient.Runtime
                     StartedCount++;
                 }
                 StartingModule = null;
-                Session = run.CreateChild("Session");
+                Session = run.CreateChild("Session", clientOwned: true);
                 State = ClientState.Running;
             }
             catch (Exception error)
@@ -69,11 +72,13 @@ namespace GGFramework.GGClient.Runtime
         public ClientScope ReplaceSession()
         {
             EnsureActive();
+            // Allocate before retiring the old session. A failed allocation leaves it usable.
+            var next = Root.CreateChild("Session", clientOwned: true);
             notifying = true;
-            try { Session.Dispose(); }
+            try { Session.ReleaseOwned(); }
             finally
             {
-                Session = Root.CreateChild("Session");
+                Session = next;
                 notifying = false;
             }
             return Session;
@@ -133,7 +138,7 @@ namespace GGFramework.GGClient.Runtime
             Root = Session = null;
             StartingModule = null;
             StartedCount = 0;
-            try { run?.Dispose(); }
+            try { run?.ReleaseOwned(); }
             catch (Exception error) { LastError = error; throw; }
             finally { State = finalState; }
         }

@@ -1,5 +1,9 @@
 # ClientRuntime 版本记录
 
+## 0.1.1
+
+新增 IClientContext。保护根与会话的释放权，换会话时先创建新作用域，清理回调失败后仍能停止或重启。
+
 ## 0.1.0 · 2026-12-20
 
 最低版本调整为 Unity 6000.3.13f1。新增 ClientTaskSlot、ClientScope.Run 扩展与 ScopedPlayback<TClip>，保留原有 ClientScope 和 GameClient 接口。没有新增 UPM 依赖。

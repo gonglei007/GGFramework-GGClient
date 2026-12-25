@@ -5,8 +5,20 @@ using GGFramework.Core;
 
 namespace GGFramework.GGClient.Runtime
 {
+    /// <summary>Borrow a client lifetime. Only children created by the caller may be disposed by it.</summary>
+    public interface IClientContext
+    {
+        string Name { get; }
+        GenerationToken Token { get; }
+        CancellationToken Cancellation { get; }
+        bool IsCurrent { get; }
+        ClientScope CreateChild(string name);
+        T Own<T>(T resource) where T : class, IDisposable;
+        void Defer(string name, Action release);
+    }
+
     /// <summary>Main-thread ownership tree. Dispose a child to end just that lifetime.</summary>
-    public sealed class ClientScope : IDisposable
+    public sealed class ClientScope : IClientContext, IDisposable
     {
         private readonly GenerationScope generation = new();
         private readonly CancellationTokenSource cancellation = new();
@@ -18,18 +30,25 @@ namespace GGFramework.GGClient.Runtime
         public CancellationToken Cancellation { get; }
         public bool IsCurrent => Token.IsCurrent;
 
-        public ClientScope(string name)
+        private readonly bool clientOwned;
+
+        public ClientScope(string name) : this(name, false) { }
+
+        internal ClientScope(string name, bool clientOwned)
         {
             if (string.IsNullOrWhiteSpace(name)) throw new ArgumentException(nameof(name));
+            this.clientOwned = clientOwned;
             Name = name;
             Token = generation.Capture();
             Cancellation = cancellation.Token;
         }
 
-        public ClientScope CreateChild(string name)
+        public ClientScope CreateChild(string name) => CreateChild(name, false);
+
+        internal ClientScope CreateChild(string name, bool clientOwned)
         {
             if (!IsCurrent) throw new ObjectDisposedException(Name);
-            var child = new ClientScope(name) { parent = this };
+            var child = new ClientScope(name, clientOwned) { parent = this };
             entries.Add((name, null, child, null));
             return child;
         }
@@ -58,6 +77,14 @@ namespace GGFramework.GGClient.Runtime
         }
 
         public void Dispose()
+        {
+            if (!IsCurrent) return;
+            if (clientOwned)
+                throw new InvalidOperationException("Use GameClient.Stop or ReplaceSession for client-owned scopes.");
+            ReleaseOwned();
+        }
+
+        internal void ReleaseOwned()
         {
             if (!IsCurrent) return;
             parent?.entries.RemoveAll(entry => entry.Child == this);

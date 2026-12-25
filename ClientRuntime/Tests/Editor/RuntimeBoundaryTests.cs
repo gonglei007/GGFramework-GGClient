@@ -8,6 +8,42 @@ namespace GGFramework.GGClient.Runtime.Tests
     public class RuntimeBoundaryTests
     {
         [Test]
+        public async Task BorrowersCannotEndClientLifetimes()
+        {
+            using var client = new GameClient();
+            await client.StartAsync();
+            var root = client.RootContext;
+            var session = client.SessionContext;
+            Assert.Throws<InvalidOperationException>(() => client.Root.Dispose());
+            Assert.Throws<InvalidOperationException>(() => client.Session.Dispose());
+            Assert.IsTrue(root.IsCurrent && session.IsCurrent);
+            var child = session.CreateChild("screen");
+            child.Dispose();
+            Assert.IsFalse(child.IsCurrent);
+            client.ReplaceSession();
+            Assert.IsFalse(session.IsCurrent);
+            Assert.IsTrue(root.IsCurrent && client.SessionContext.IsCurrent);
+            client.Stop();
+            Assert.IsFalse(root.IsCurrent);
+            await client.StartAsync();
+            Assert.AreEqual(ClientState.Running, client.State);
+        }
+
+        [Test]
+        public async Task ReentrantRootDisposalCannotStrandSessionReplacement()
+        {
+            using var client = new GameClient();
+            await client.StartAsync();
+            client.SessionContext.Defer("invalid release", client.Root.Dispose);
+            Assert.Throws<AggregateException>(() => client.ReplaceSession());
+            Assert.IsTrue(client.SessionContext.IsCurrent);
+            client.Stop();
+            Assert.AreEqual(ClientState.Stopped, client.State);
+            await client.RestartAsync();
+            Assert.IsTrue(client.RootContext.IsCurrent && client.SessionContext.IsCurrent);
+        }
+
+        [Test]
         public async Task MultipleStopFailuresDoNotSkipOtherModulesOrRetryTheirCleanup()
         {
             using var client = new GameClient();
