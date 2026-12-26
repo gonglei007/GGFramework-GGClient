@@ -72,3 +72,5 @@ if (startup.TryTakeHandoff(result, out var handoff))
 ## 回归
 
 把所安装的包名加入 manifest 的 testables，并在 Test Runner 运行 Edit Mode。包测试覆盖模块顺序、重入、失败回滚、停止中断、重复释放、换会话和迟到回调。
+
+Runtime 0.1.3 将场景作用域的释放权限交给 ClientFlow。

@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Threading;
 using GGFramework.Core;
 
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("GGFramework.GGClient.Flow")]
+
 namespace GGFramework.GGClient.Runtime
 {
     /// <summary>Borrow a client lifetime. Only children created by the caller may be disposed by it.</summary>
@@ -80,7 +82,7 @@ namespace GGFramework.GGClient.Runtime
         {
             if (!IsCurrent) return;
             if (clientOwned)
-                throw new InvalidOperationException("Use GameClient.Stop for modules and the root, or ReplaceSession for a session.");
+                throw new InvalidOperationException("Only the owning GameClient or ClientFlow can retire this scope.");
             ReleaseOwned();
         }
 

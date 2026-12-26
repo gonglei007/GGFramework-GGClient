@@ -8,6 +8,36 @@ namespace GGFramework.GGClient.Flow.Tests
     public class FlowBoundaryTests
     {
         [Test]
+        public async Task OnlyFlowCanRetireAStageButBorrowersCanEndTheirOwnChildren()
+        {
+            using var session = new ClientScope("session");
+            using var flow = new ClientFlow<string>(session);
+            IClientContext context = null;
+            int releases = 0, children = 0;
+            await flow.SwitchAsync("a", stage =>
+            {
+                context = stage.Context;
+                context.Defer("stage", () => releases++);
+                using var child = context.CreateChild("child");
+                child.Defer("child", () => children++);
+#pragma warning disable CS0618
+                Assert.Throws<InvalidOperationException>(() => stage.Scope.Dispose());
+#pragma warning restore CS0618
+                return Task.FromResult("a");
+            });
+            Assert.AreEqual(1, children);
+            if (context is IDisposable disposable)
+                Assert.Throws<InvalidOperationException>(() => disposable.Dispose());
+            Assert.IsTrue(context.IsCurrent);
+            Assert.AreEqual("a", flow.CurrentName);
+            Assert.AreEqual(0, releases);
+            await flow.SwitchAsync("b", _ => Task.FromResult("b"));
+            Assert.IsTrue(context.Cancellation.IsCancellationRequested);
+            session.Dispose();
+            Assert.AreEqual(1, releases);
+        }
+
+        [Test]
         public async Task ExitReplacingSessionCannotReturnAnAlreadyRetiredStage()
         {
             using var client = new GameClient();
@@ -44,7 +74,7 @@ namespace GGFramework.GGClient.Flow.Tests
             int releases = 0;
             var loading = old.SwitchAsync("level", stage =>
             {
-                stage.Scope.Defer("level", () => releases++);
+                stage.Context.Defer("level", () => releases++);
                 return gate.Task;
             });
             var next = new ClientFlow<string>(client.ReplaceSession());
@@ -70,7 +100,7 @@ namespace GGFramework.GGClient.Flow.Tests
             {
                 await flow.SwitchAsync("level", stage =>
                 {
-                    stage.Scope.Defer("release", () => throw cleanup);
+                    stage.Context.Defer("release", () => throw cleanup);
                     throw prepare;
                 });
                 Assert.Fail("Transition succeeded.");

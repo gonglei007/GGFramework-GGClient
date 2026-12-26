@@ -18,7 +18,7 @@ namespace GGFramework.GGClient.Flow.Tests
             {
                 await flow.SwitchAsync("bad", stage =>
                 {
-                    stage.Scope.Defer("partial", () => rolledBack = true);
+                    stage.Context.Defer("partial", () => rolledBack = true);
                     throw new FormatException();
                 });
                 Assert.Fail();
@@ -53,7 +53,7 @@ namespace GGFramework.GGClient.Flow.Tests
             var flow = new ClientFlow<int>(root);
             await flow.SwitchAsync("first", stage =>
             {
-                stage.Scope.Defer("exit", () => throw new Exception());
+                stage.Context.Defer("exit", () => throw new Exception());
                 return Task.FromResult(1);
             });
             await flow.SwitchAsync("second", stage => Task.FromResult(stage.Previous + 1));

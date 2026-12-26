@@ -39,3 +39,5 @@ await flow.SwitchAsync("Lobby", async stage =>
 宿主提供加载函数，返回可释放的租约。准备阶段可读取 Previous，不要提前销毁旧场景。用 CurrentName、Current、Progress、IsSwitching 更新展示。进度值为 0 到 1，按单次准备单调递增。
 
 同名或重叠切换会被拒绝。Cancel 使准备中的作用域失效，可立即重试。准备失败只释放候选资源，旧流程继续有效。成功后先发布新值，再逆序清理旧作用域，退出错误保存在 LastExitError。会话销毁时，准备中和当前的阶段都会结束。宿主负责 Unity 场景加载、卸载和可见性，提交前请检查作用域有效性。
+
+Flow preview.3 通过 Context 借用场景。旧 Scope 仅用于兼容，主动 Dispose 会抛出 InvalidOperationException。业务可独立释放 CreateChild 返回的子作用域。

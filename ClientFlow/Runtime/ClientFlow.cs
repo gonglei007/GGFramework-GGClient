@@ -8,20 +8,21 @@ namespace GGFramework.GGClient.Flow
     {
         internal FlowStage(ClientScope scope, T previous)
         {
-            Scope = scope;
+            Lifetime = scope;
             Previous = previous;
         }
 
         public T Previous { get; }
-        public IClientContext Context => Scope;
-        // Compatibility for callers that still need a concrete scope.
-        public ClientScope Scope { get; }
+        internal ClientScope Lifetime { get; }
+        public IClientContext Context => Lifetime;
+        [Obsolete("Borrow Context instead. Only ClientFlow can retire this stage.")]
+        public ClientScope Scope => Lifetime;
         public float Progress { get; private set; }
 
         public void Report(float value)
         {
             if (float.IsNaN(value) || value < 0 || value > 1) throw new ArgumentOutOfRangeException(nameof(value));
-            if (Scope.IsCurrent && value > Progress) Progress = value;
+            if (Context.IsCurrent && value > Progress) Progress = value;
         }
     }
 
@@ -48,18 +49,18 @@ namespace GGFramework.GGClient.Flow
         {
             if (prepare == null) throw new ArgumentNullException(nameof(prepare));
             if (IsSwitching || name == CurrentName) throw new InvalidOperationException("Duplicate or overlapping transition.");
-            var next = pending = new FlowStage<T>(lifetime.CreateChild(name), Current);
+            var next = pending = new FlowStage<T>(lifetime.CreateChild(name, clientOwned: true), Current);
             try
             {
                 T result = await prepare(next);
                 // A parent's cleanup callback can finish the loader before cancellation reaches this child.
-                if (!next.Scope.IsCurrent) throw new OperationCanceledException(next.Scope.Cancellation);
+                if (!next.Lifetime.IsCurrent) throw new OperationCanceledException(next.Lifetime.Cancellation);
                 var previous = active;
-                active = next.Scope;
+                active = next.Lifetime;
                 value = result;
                 LastExitError = null;
                 // The new stage is committed. A teardown error cannot resurrect its predecessor.
-                try { previous?.Dispose(); }
+                try { previous?.ReleaseOwned(); }
                 catch (Exception error) { LastExitError = error; }
                 // Exit callbacks can stop the client or replace its session synchronously.
                 if (!next.Context.IsCurrent) throw new OperationCanceledException(next.Context.Cancellation);
@@ -67,7 +68,7 @@ namespace GGFramework.GGClient.Flow
             }
             catch (Exception error)
             {
-                try { next.Scope.Dispose(); }
+                try { next.Lifetime.ReleaseOwned(); }
                 catch (Exception cleanup) { throw new AggregateException(error, cleanup); }
                 throw;
             }
@@ -77,9 +78,9 @@ namespace GGFramework.GGClient.Flow
         public void Cancel()
         {
             var attempt = pending;
-            if (attempt == null || active == attempt.Scope) return;
+            if (attempt == null || active == attempt.Lifetime) return;
             pending = null;
-            attempt.Scope.Dispose();
+            attempt.Lifetime.ReleaseOwned();
         }
 
         public void Dispose() => lifetime.Dispose();
