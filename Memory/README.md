@@ -27,4 +27,19 @@ void OnDestroy() => monitor?.Dispose();
 
 MemoryUsage 的两个入参分别为保护字节和可回收字节。一个资源由唯一拥有者计账，借用者不重复统计。回收委托接收目标总量，允许按实际粒度多清理空闲对象，绝不解除活跃租约。无安全释放路径的对象计入保护量。传入记录日志的委托应避免抛异常或修改账户集合。采样异常保留上次结果并设置 Error。监控器不会主动执行 GC 或卸载整个场景。
 
-在并列工作区使用 PowerShell 7 运行 `./Validation/Test-Memory.ps1`，该测试使用真实账户、缓存和监控器，模拟 Unity 计数器与低内存通知。完整注册方式、估算范围和自动验证见 Demo 的 `FrameworkShowcase.Memory.cs`、`documents/memory-monitor.md`。
+## 独立 GPU 预算
+
+在 Start 创建监控器后可加入以下配置。示例假设宿主持有一张需保护的 Texture2D 图集 atlas，且安装了 GGUI 内存包。
+
+```csharp
+monitor.Gpu.SetBudget(128L << 20);
+monitor.Gpu.Register(GGUIMemory.Atlas(12L << 20, () => atlas));
+if (!Application.isEditor && monitor.Graphics.DeviceMiB > 0)
+    monitor.DedicatedLimitBytes = (monitor.Graphics.DeviceMiB * 1L << 20) * 85 / 100;
+```
+
+同一个 Tick 会先处理 GPU 再处理普通内存。GGResourceMemory.Textures 与 GGRenderingMemory.Preview 可释放未保护纹理和空闲预览。接入时确保回调只释放自己持有的资源。调用 monitor.Gpu.Sample(true) 可单独清理空闲 GPU 资源。系统低内存会同时清理两组。
+
+Gpu.UsedBytes 是按纹理格式计算的逻辑用量。Graphics.Dedicated 与 Shared 是 Windows 64 位当前进程的异步采样，可能为空。DedicatedLimitBytes 默认为零，启用后专用读数超过上限会触发 GPU 紧急回收。DriverEstimate 是独立估算，不能与上述读数累加。
+
+在并列工作区使用 PowerShell 7 运行 `./Validation/Test-Memory.ps1`，该测试使用真实账户、缓存和监控器，模拟 Unity 计数器与低内存通知。完整注册方式、计量范围和自动验证见 Demo 的 `FrameworkShowcase.Memory.cs`、`documents/memory-monitor.md`。

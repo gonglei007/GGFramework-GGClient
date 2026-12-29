@@ -1,5 +1,5 @@
 #Requires -Version 7.2
-# Simulate only Unity counters and lowMemory. Run in a fresh pwsh.
+# Simulate Unity counters, graphics telemetry and lowMemory. Run in a fresh pwsh.
 $ErrorActionPreference='Stop'
 $files = "$PSScriptRoot/../../GGFramework-Core/Runtime/BudgetedResourceCache.cs",
          "$PSScriptRoot/../../GGFramework-Core/Memory~/MemoryAccount.cs",
@@ -9,6 +9,13 @@ using System;
 using GGFramework.Core;
 using GGFramework.Core.Memory;
 using GGFramework.GGClient.Memory;
+namespace GGFramework.GGClient.Memory {
+    public sealed class GraphicsTelemetry {
+        public int DeviceMiB => 4096;
+        public long? Dedicated { get; set; }
+        internal void Sample() {}
+    }
+}
 namespace UnityEngine {
     public static class Application {
         public static event Action lowMemory;
@@ -80,6 +87,25 @@ public static class CheckMemory {
         Check(ClientMemoryMonitor.DeviceBudget(0) == (64L << 20) &&
             ClientMemoryMonitor.DeviceBudget(4097) == (128L << 20) &&
             ClientMemoryMonitor.DeviceBudget(8193) == (256L << 20), "device tiers");
+        var textures = new BudgetedResourceCache<int,int>(100, _ => {});
+        host.Gpu.Register(MemoryAccount.Cache("targets", 90, () => textures));
+        host.Gpu.SetBudget(50);
+        textures.Add(0,0,20);
+        textures.Add(1,1,55,false);
+        textures.Add(2,2,24,false);
+        host.Sample();
+        Check(host.Gpu.PeakBytes == 99 && host.Gpu.UsedBytes == 44 && host.Gpu.LastReleasedBytes == 55,
+            "independent graphics budget");
+        host.DedicatedLimitBytes = 80;
+        host.Sample();
+        Check(host.Gpu.UsedBytes == 44 && !host.DedicatedExceeded, "unavailable GPU signal");
+        host.Graphics.Dedicated = 81;
+        host.Sample();
+        Check(host.Gpu.UsedBytes == 20 && host.Gpu.Pressure == MemoryPressure.Critical, "process GPU pressure");
+        host.Graphics.Dedicated = 10;
+        textures.Add(3,3,10,false);
+        UnityEngine.Application.Raise();
+        Check(host.Gpu.UsedBytes == 20 && textures.PinnedBytes == 20, "system event trims both domains");
     }
 }
 "@

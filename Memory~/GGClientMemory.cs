@@ -14,7 +14,7 @@ namespace GGFramework.MemoryIntegration
                 foreach (var line in logs) sum += MemoryUsage.Text(line);
                 return sum;
             }
-            long Modules() => client.ModuleCount * 128L + client.StartedCount * 128L;
+            long Modules() => logs.Capacity * (long)IntPtr.Size + MemoryUsage.Text(client.StartingModule);
             return new MemoryAccount("GGClient", budget, () => new MemoryUsage(Modules(), LogBytes()), target =>
             {
                 long bytes = Modules() + LogBytes();
@@ -24,7 +24,7 @@ namespace GGFramework.MemoryIntegration
                     bytes -= MemoryUsage.Text(logs[last]);
                     logs.RemoveAt(last);
                 }
-            });
+            }, MemoryBasis.Payload);
         }
     }
 }
