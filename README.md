@@ -1,5 +1,7 @@
 # GGFramework-GGClient
 
+[统一内存监控接入](Memory/README.md) · 与工作区 Core 配套的源码版本，包含主线程采样、软预算和低内存回收。
+
 GGFramework 的客户端流程模块。通过独立 UPM 包组合启动、运行、流程切换与恢复。宿主定义服务、场景和业务规则，单机可完全省去认证和网络适配器。
 
 [![ClientStartup v0.1.0-preview.2](https://img.shields.io/badge/ClientStartup-v0.1.0--preview.2-2563eb)](https://github.com/gonglei007/GGFramework-GGClient/releases/tag/v0.1.0-preview.2) [![ClientRuntime v0.1.2](https://img.shields.io/badge/ClientRuntime-v0.1.2-2563eb)](https://github.com/gonglei007/GGFramework-GGClient/tree/runtime-v0.1.2) [![ClientFlow v0.1.0-preview.2](https://img.shields.io/badge/ClientFlow-v0.1.0--preview.2-2563eb)](https://github.com/gonglei007/GGFramework-GGClient/tree/flow-v0.1.0-preview.2) [![ClientRecovery v0.1.0-preview.2](https://img.shields.io/badge/ClientRecovery-v0.1.0--preview.2-2563eb)](https://github.com/gonglei007/GGFramework-GGClient/tree/recovery-v0.1.0-preview.2)

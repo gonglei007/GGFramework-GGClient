@@ -1,0 +1,91 @@
+#Requires -Version 7.2
+# Simulate only Unity counters and lowMemory. Run in a fresh pwsh.
+$ErrorActionPreference='Stop'
+$files = "$PSScriptRoot/../../GGFramework-Core/Runtime/BudgetedResourceCache.cs",
+         "$PSScriptRoot/../../GGFramework-Core/Memory~/MemoryAccount.cs",
+         "$PSScriptRoot/../Memory~/ClientMemoryMonitor.cs"
+$code = @"
+using System;
+using GGFramework.Core;
+using GGFramework.Core.Memory;
+using GGFramework.GGClient.Memory;
+namespace UnityEngine {
+    public static class Application {
+        public static event Action lowMemory;
+        public static void Raise() => lowMemory?.Invoke();
+    }
+}
+namespace UnityEngine.Profiling {
+    public static class Profiler {
+        public static long GetTotalAllocatedMemoryLong() => 64;
+        public static long GetMonoUsedSizeLong() => 8;
+    }
+}
+public static class CheckMemory {
+    static void Check(bool ok, string name) {
+        if (!ok) throw new Exception(name);
+        Console.WriteLine("PASS " + name);
+    }
+    public static void Run() {
+        var c = new BudgetedResourceCache<int,int>(100, _ => {});
+        var m = new ClientMemoryMonitor(100);
+        var a = MemoryAccount.Cache("assets", 50, () => c);
+        m.Register(new MemoryAccount("broken", 1, () => throw new Exception()));
+        m.Register(a);
+        c.Add(1,1,25);
+        c.Add(2,2,40,false);
+        c.Add(3,3,20,false);
+        m.Tick(0);
+        Check(m.Accounts[0].Error != null && a.PeakBytes == 85 && a.Usage.UsedBytes == 45, "local trim and probe isolation");
+        Check(m.UnityBytes == 64 && m.ManagedBytes == 8 && m.UsedBytes == 45, "independent counters");
+        m.SetBudget(10);
+        m.Tick(0.5);
+        Check(c.Count == 2, "rate limit");
+        m.Tick(1);
+        Check(c.Count == 1 && m.Pressure == MemoryPressure.OverBudget && m.LastReleasedBytes == 20, "global trim preserves pins");
+        c.Add(4,4,1,false);
+        UnityEngine.Application.Raise();
+        Check(c.Count == 1 && m.LowMemoryEvents == 1 && m.Pressure == MemoryPressure.Critical, "low memory");
+        c.UnpinAll();
+        a.SetBudget(0);
+        m.Sample();
+        Check(c.Count == 0 && m.PeakBytes == 85, "zero budget");
+        m.Dispose();
+        UnityEngine.Application.Raise();
+        Check(m.LowMemoryEvents == 1 && m.Accounts.Count == 0, "unsubscribe");
+        long cache = 80;
+        bool idle = false;
+        using var host = new ClientMemoryMonitor(50, _ => throw new Exception());
+        var owner = MemoryAccount.Owned("owner", 50, () => 10, () => cache, () => idle, () => cache = 0);
+        host.Register(owner);
+        host.Sample(true);
+        Check(cache == 80 && owner.Usage.PinnedBytes == 90 && host.ReportFailures > 0, "busy owner and failing logger");
+        idle = true;
+        owner.Sample();
+        idle = false;
+        owner.ReduceTo(0);
+        Check(cache == 80 && owner.TrimCount == 0, "re-check ownership before release");
+        idle = true;
+        host.Sample();
+        Check(cache == 0 && owner.ReleasedBytes == 80 && owner.TrimCount == 1 && host.UsedBytes == 10, "idle scope auto trim");
+        Check(host.Unregister(owner) && !host.Unregister(owner), "scope unregister");
+        var bad = new MemoryAccount("broken trim", 0, () => new MemoryUsage(0, cache), _ => {
+            cache = 0;
+            throw new Exception();
+        });
+        cache = 99;
+        host.Register(bad);
+        host.Sample();
+        Check(bad.Error != null && host.UsedBytes == 0, "resample after partial release failure");
+        Check(ClientMemoryMonitor.DeviceBudget(0) == (64L << 20) &&
+            ClientMemoryMonitor.DeviceBudget(4097) == (128L << 20) &&
+            ClientMemoryMonitor.DeviceBudget(8193) == (256L << 20), "device tiers");
+    }
+}
+"@
+foreach ($file in $files) {
+    $source = Get-Content $file -Raw
+    $code = $source.Substring(0,$source.IndexOf('namespace ')) + $code + $source.Substring($source.IndexOf('namespace '))
+}
+Add-Type -TypeDefinition $code -CompilerOptions '/nowarn:0105'
+[CheckMemory]::Run()

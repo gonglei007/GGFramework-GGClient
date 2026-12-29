@@ -1,0 +1,30 @@
+# 客户端内存监控
+
+每个仓库的 `Memory~/package.json` 定义独立的 Unity 运行时包。项目需要先安装对应基础包。在 Unity Package Manager 用 Add package from disk 依次选择 Core、GGClient 和业务模块的内存包清单，也可以像 Demo 一样将这些目录按清单中的 name 内嵌到 Packages。每个程序集只依赖自身运行时和公共账户接口，业务包无需依赖 GGClient。Demo 已内嵌全部九个包。
+
+每个客户端只建一个监控器。启动完成后注册，主线程 Update 调用 Tick，停止时 Dispose。提供当前实例的访问函数以支持场景和会话更换。注册顺序即全局回收顺序，名称唯一。每个账户的 SetBudget 设置局部上限，监控器的 SetBudget 设置总上限，两者独立生效。示例使用设备档位并将资源预算设为 35%。
+
+```csharp
+using GGFramework.Core.Memory;
+using GGFramework.GGClient.Memory;
+using GGFramework.MemoryIntegration;
+using UnityEngine;
+
+// 下面的成员放入持有 GroupedAssetLoader 的宿主组件。
+ClientMemoryMonitor monitor;
+
+void Start()
+{
+    long budget = ClientMemoryMonitor.DeviceBudget(SystemInfo.systemMemorySize);
+    monitor = new ClientMemoryMonitor(budget, message => Debug.Log(message));
+    monitor.Register(GGResourceMemory.Loader(budget * 35 / 100,
+        () => loader.CachedBytes, () => loader.PinnedBytes, loader.TrimUnused));
+}
+
+void Update() => monitor.Tick(Time.realtimeSinceStartupAsDouble);
+void OnDestroy() => monitor?.Dispose();
+```
+
+MemoryUsage 的两个入参分别为保护字节和可回收字节。一个资源由唯一拥有者计账，借用者不重复统计。回收委托接收目标总量，允许按实际粒度多清理空闲对象，绝不解除活跃租约。无安全释放路径的对象计入保护量。传入记录日志的委托应避免抛异常或修改账户集合。采样异常保留上次结果并设置 Error。监控器不会主动执行 GC 或卸载整个场景。
+
+在并列工作区使用 PowerShell 7 运行 `./Validation/Test-Memory.ps1`，该测试使用真实账户、缓存和监控器，模拟 Unity 计数器与低内存通知。完整注册方式、估算范围和自动验证见 Demo 的 `FrameworkShowcase.Memory.cs`、`documents/memory-monitor.md`。
