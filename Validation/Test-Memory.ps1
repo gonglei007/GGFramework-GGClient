@@ -3,6 +3,7 @@
 $ErrorActionPreference='Stop'
 $files = "$PSScriptRoot/../../GGFramework-Core/Runtime/BudgetedResourceCache.cs",
          "$PSScriptRoot/../../GGFramework-Core/Memory~/MemoryAccount.cs",
+         "$PSScriptRoot/../Memory~/MobileMemory.cs",
          "$PSScriptRoot/../Memory~/ClientMemoryMonitor.cs"
 $code = @"
 using System;
@@ -106,6 +107,55 @@ public static class CheckMemory {
         textures.Add(3,3,10,false);
         UnityEngine.Application.Raise();
         Check(host.Gpu.UsedBytes == 20 && textures.PinnedBytes == 20, "system event trims both domains");
+        MobileReading reading = new MobileReading(900, 120, 60);
+        var unified = new UnifiedMemory(100, 40);
+        bool offline = false;
+        using var mobile = new ClientMemoryMonitor(100, null, unified,
+            () => offline ? throw new Exception() : reading);
+        var ram = new BudgetedResourceCache<int,int>(100, _ => {});
+        var gpu = new BudgetedResourceCache<int,int>(100, _ => {});
+        mobile.Register(MemoryAccount.Cache("ram", 100, () => ram));
+        mobile.Gpu.Register(MemoryAccount.Cache("gpu", 100, () => gpu));
+        ram.Add(1,1,10); gpu.Add(1,1,10);
+        ram.Add(2,2,40,false); gpu.Add(2,2,30,false);
+        mobile.Sample();
+        Check(mobile.BudgetBytes == 60 && mobile.Gpu.BudgetBytes == 40 &&
+            mobile.UsedBytes == 50 && mobile.Gpu.UsedBytes == 40 &&
+            unified.Reading.Process == 900 && unified.Reading.Graphics == 120, "unified shares and independent measurements");
+        reading = new MobileReading(901, 110, 39);
+        mobile.Sample();
+        Check(unified.Pressure == MemoryPressure.Warning && mobile.EffectiveBudgetBytes == 30 &&
+            mobile.Gpu.EffectiveBudgetBytes == 20 && ram.Count == 1 && gpu.Count == 1, "joint warning trim");
+        reading = new MobileReading(null, null, 40);
+        mobile.Sample();
+        Check(unified.Pressure == MemoryPressure.Warning, "headroom hysteresis");
+        reading = new MobileReading(null, null, 50);
+        mobile.Sample();
+        Check(unified.Pressure == MemoryPressure.Normal && mobile.EffectiveBudgetBytes == 60 &&
+            mobile.Gpu.EffectiveBudgetBytes == 40, "recovery restores shares");
+        ram.Add(2,2,10,false); gpu.Add(2,2,10,false);
+        unified.GraphicsLimitBytes = 100;
+        reading = new MobileReading(700, 101, null);
+        mobile.Sample();
+        Check(gpu.Count == 1 && ram.Count == 2 && unified.GraphicsExceeded, "graphics guard does not evict RAM");
+        gpu.Add(2,2,10,false);
+        reading = new MobileReading(null, null, 10);
+        mobile.Sample();
+        Check(unified.Pressure == MemoryPressure.Critical && ram.Count == 1 && gpu.Count == 1, "critical app headroom");
+        reading = new MobileReading(null, null, 100, true);
+        mobile.Sample();
+        Check(unified.Pressure == MemoryPressure.Critical, "Android low flag overrides headroom");
+        offline = true;
+        mobile.Sample();
+        Check(unified.Pressure == MemoryPressure.Normal && !unified.GraphicsExceeded &&
+            unified.PeakProcess == 901 && unified.PeakGraphics == 120, "failed probe clears stale signals and keeps peaks");
+        mobile.SetBudget(200); mobile.Gpu.SetBudget(200);
+        mobile.Sample();
+        Check(mobile.EffectiveBudgetBytes + mobile.Gpu.EffectiveBudgetBytes == 100, "cannot oversubscribe unified cap");
+        ram.Add(2,2,10,false); gpu.Add(2,2,10,false);
+        UnityEngine.Application.Raise();
+        Check(unified.Pressure == MemoryPressure.Critical && ram.Count == 1 && gpu.Count == 1,
+            "system event without mobile counters");
     }
 }
 "@

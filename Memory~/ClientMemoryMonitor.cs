@@ -15,6 +15,7 @@ namespace GGFramework.GGClient.Memory
         protected bool disposed, sampling;
         public IReadOnlyList<MemoryAccount> Accounts { get; }
         public long BudgetBytes { get; private set; }
+        public long EffectiveBudgetBytes { get; private set; }
         public long UsedBytes { get; private set; }
         public long PeakBytes { get; private set; }
         public long LastReleasedBytes { get; private set; }
@@ -31,7 +32,7 @@ namespace GGFramework.GGClient.Memory
         public void SetBudget(long bytes)
         {
             if (bytes < 0) throw new ArgumentOutOfRangeException(nameof(bytes));
-            BudgetBytes = bytes;
+            EffectiveBudgetBytes = BudgetBytes = bytes;
         }
 
         public void Register(MemoryAccount account)
@@ -65,10 +66,13 @@ namespace GGFramework.GGClient.Memory
             return total;
         }
 
-        public virtual void Sample(bool emergency = false)
+        public virtual void Sample(bool emergency = false) => SampleLimited(emergency, BudgetBytes);
+
+        internal void SampleLimited(bool emergency, long limit)
         {
             if (sampling || disposed) return;
             sampling = true;
+            EffectiveBudgetBytes = limit;
             try
             {
                 foreach (var a in accounts)
@@ -85,12 +89,12 @@ namespace GGFramework.GGClient.Memory
                 foreach (var a in accounts) a.ReduceTo(emergency ? 0 : a.BudgetBytes);
                 // Registration order is reclaim priority. Re-read after each owner, since eviction is granular.
                 long remaining = Total();
-                if (!emergency && remaining > BudgetBytes)
+                if (!emergency && remaining > limit)
                     foreach (var a in accounts)
                     {
-                        a.ReduceTo(a.Usage.UsedBytes - (remaining - BudgetBytes));
+                        a.ReduceTo(a.Usage.UsedBytes - (remaining - limit));
                         remaining = Total();
-                        if (remaining <= BudgetBytes) break;
+                        if (remaining <= limit) break;
                     }
                 UsedBytes = remaining;
                 LastReleasedBytes = Math.Max(0, before - remaining);
@@ -112,8 +116,8 @@ namespace GGFramework.GGClient.Memory
                 Pressure = Level(UsedBytes);
         }
 
-        MemoryPressure Level(long bytes) => bytes > BudgetBytes ? MemoryPressure.OverBudget :
-            bytes > 0 && bytes >= BudgetBytes * 0.85 ? MemoryPressure.Warning : MemoryPressure.Normal;
+        MemoryPressure Level(long bytes) => bytes > EffectiveBudgetBytes ? MemoryPressure.OverBudget :
+            bytes > 0 && bytes >= EffectiveBudgetBytes * 0.85 ? MemoryPressure.Warning : MemoryPressure.Normal;
 
         public virtual void Dispose()
         {
@@ -126,6 +130,9 @@ namespace GGFramework.GGClient.Memory
     public sealed class ClientMemoryMonitor : BudgetGroup
     {
         double next;
+        public UnifiedMemory Unified { get; }
+        public static string MobilePlatform => MobileProbe.Platform;
+        readonly Func<MobileReading> readMobile;
         bool updating;
         public long UnityBytes { get; private set; }
         public long ManagedBytes { get; private set; }
@@ -141,9 +148,17 @@ namespace GGFramework.GGClient.Memory
         public static long VideoBudget(int videoMiB) =>
             (videoMiB <= 2048 ? 64L : videoMiB <= 4096 ? 128L : 256L) << 20;
 
-        public ClientMemoryMonitor(long budget, Action<string> report = null) : base("内存", budget, report)
+        public ClientMemoryMonitor(long budget, Action<string> report = null)
+            : this(budget, report, MobilePlatform == null ? null :
+                new UnifiedMemory(budget, Math.Max(32L << 20, budget / 2)), null) { }
+
+        // An explicit source also allows deterministic pressure tests on desktop.
+        public ClientMemoryMonitor(long budget, Action<string> report, UnifiedMemory unified,
+            Func<MobileReading> source) : base("内存", unified?.CpuBytes ?? budget, report)
         {
-            Gpu = new BudgetGroup("GPU", VideoBudget(Graphics.DeviceMiB), report);
+            Unified = unified;
+            if (unified != null) readMobile = source ?? new MobileProbe().Read;
+            Gpu = new BudgetGroup("GPU", unified?.GpuBytes ?? VideoBudget(Graphics.DeviceMiB), report);
             Application.lowMemory += LowMemory;
         }
 
@@ -169,8 +184,22 @@ namespace GGFramework.GGClient.Memory
                 UnityBytes = Profiler.GetTotalAllocatedMemoryLong();
                 ManagedBytes = Profiler.GetMonoUsedSizeLong();
                 Graphics.Sample();
-                Gpu.Sample(emergency || DedicatedExceeded);
-                base.Sample(emergency);
+                if (Unified != null)
+                {
+                    MobileReading reading;
+                    try { reading = readMobile(); }
+                    catch (Exception) { reading = default; }
+                    Unified.Update(reading, emergency);
+                    bool critical = Unified.Pressure == MemoryPressure.Critical;
+                    Gpu.SampleLimited(critical || Unified.GraphicsExceeded,
+                        Unified.Limit(Gpu.BudgetBytes, Unified.GpuBytes));
+                    SampleLimited(critical, Unified.Limit(BudgetBytes, Unified.CpuBytes));
+                }
+                else
+                {
+                    Gpu.Sample(emergency || DedicatedExceeded);
+                    base.Sample(emergency);
+                }
                 // RAM trimming can also drop texture owners. Refresh without issuing more trims.
                 if (LastReleasedBytes > 0) Gpu.Refresh();
             }

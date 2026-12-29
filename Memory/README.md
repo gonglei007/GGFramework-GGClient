@@ -43,3 +43,17 @@ if (!Application.isEditor && monitor.Graphics.DeviceMiB > 0)
 Gpu.UsedBytes 是按纹理格式计算的逻辑用量。Graphics.Dedicated 与 Shared 是 Windows 64 位当前进程的异步采样，可能为空。DedicatedLimitBytes 默认为零，启用后专用读数超过上限会触发 GPU 紧急回收。DriverEstimate 是独立估算，不能与上述读数累加。
 
 在并列工作区使用 PowerShell 7 运行 `./Validation/Test-Memory.ps1`，该测试使用真实账户、缓存和监控器，模拟 Unity 计数器与低内存通知。完整注册方式、计量范围和自动验证见 Demo 的 `FrameworkShowcase.Memory.cs`、`documents/memory-monitor.md`。
+
+## Android 与 iOS
+
+移动端 Player 通过默认构造函数自动启用 Unified。传入的预算按 60% 普通内存和 40% GPU 分配。模块上限应按各自组的 BudgetBytes 计算。EffectiveBudgetBytes 反映预警收缩后的有效上限。两个组独立调整上限时仍受各自统一份额约束。若要调整总预算与预留量，可在创建会话时指定策略。
+
+```csharp
+var policy = new UnifiedMemory(128L << 20, 64L << 20);
+policy.GraphicsLimitBytes = 256L << 20;
+monitor = new ClientMemoryMonitor(policy.BudgetBytes, Debug.Log, policy, null);
+```
+
+最后一个参数传 null 使用平台探针，也可以注入返回 MobileReading 的函数验证余量变化。GraphicsLimitBytes 为可选的图形统计保护线，默认零表示关闭。Unified.Reading 的 Process、Graphics 和 Headroom 均为可空字节值。Android 的 Headroom 代表系统距离低内存阈值的余量，iOS 使用应用可分配余量。请勿据此承诺下一次分配一定成功。
+
+Android 使用系统 Java 接口，无需额外应用权限。iOS 导出时请保留包内 GGMobileMemory.mm 和对应的插件导入设置，确认 Xcode 工程编译该文件并链接 Metal。平台编译条件仅在对应 Player 生效。编辑器不会对宿主机使用手机内存策略。
