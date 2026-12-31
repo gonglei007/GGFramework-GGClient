@@ -1,5 +1,11 @@
 # ClientFlow 版本记录
 
+## 0.1.0-preview.3
+
+[`flow-v0.1.0-preview.3`](https://github.com/gonglei007/GGFramework-GGClient/tree/flow-v0.1.0-preview.3) · [安装与 API](README.md)
+
+依赖 ClientRuntime `0.1.3`。用 `stage.Context` 借用场景上下文。旧 `stage.Scope` 标记为过时，业务直接释放活动场景作用域会抛出异常。
+
 ## 0.1.0-preview.2
 
 推荐传入 GameClient.SessionContext，保留 ClientScope 构造函数以兼容现有调用。准备资源时使用 stage.Context。旧场景退出中触发换号时，已失效的切换以取消结束。

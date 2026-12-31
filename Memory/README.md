@@ -1,35 +1,62 @@
-# 客户端内存监控
+# GGClient Memory 0.1.0 · 客户端内存监控
 
-每个仓库的 `Memory~/package.json` 定义独立的 Unity 运行时包。项目需要先安装对应基础包。在 Unity Package Manager 用 Add package from disk 依次选择 Core、GGClient 和业务模块的内存包清单，也可以像 Demo 一样将这些目录按清单中的 name 内嵌到 Packages。每个程序集只依赖自身运行时和公共账户接口，业务包无需依赖 GGClient。Demo 已内嵌全部九个包。
+[源码包清单](../Memory~/package.json) · [安装组合](../Validation/README.md#按能力选包) · [Demo 内存监控](https://github.com/gonglei007/GGFramework-Demo/blob/main/documents/memory-monitor.md)
 
-每个客户端只建一个监控器。启动完成后注册，主线程 Update 调用 Tick，停止时 Dispose。提供当前实例的访问函数以支持场景和会话更换。注册顺序即全局回收顺序，名称唯一。每个账户的 SetBudget 设置局部上限，监控器的 SetBudget 设置总上限，两者独立生效。示例使用设备档位并将资源预算设为 35%。
+## 从本地源码安装
+
+`com.gonglei.ggframework.ggclient.memory` 是可选源码包，当前没有独立 Git 标签。包清单声明 Unity `6000.3`，与 ClientRuntime 一起使用时最低为 `6000.3.13f1`。先按[运行期安装步骤](../ClientRuntime/README.md#通过公开-git-安装)引入 Core `0.4.0-preview.3` 和 ClientRuntime `0.1.3`。
+
+1. 准备包含 `Memory~` 的 [Core](https://github.com/gonglei007/GGFramework-Core/tree/main/Memory%7E) 和 [GGClient](../Memory~) 源码。使用 Unity Package Manager 的 **Install package from disk**，先选择 Core 仓库的 `Memory~/package.json`，再选择 GGClient 仓库的同名文件。
+2. 核对包名与版本。GGClient Memory 直接依赖 `com.gonglei.ggframework.core.memory` `0.1.0` 和 `com.gonglei.ggframework.ggclient.runtime` `0.1.3`。GGResource、GGUI 等业务内存包按需安装。
+3. 也可像 Demo 一样按每个 `package.json` 的 `name` 将包目录内嵌到项目的 `Packages/` 下。对同一包只选一种安装方式。Demo 内嵌了九个内存包，业务模块无需依赖 GGClient。
+
+## 注册和采样
+
+自定义程序集需引用 `GGFramework.GGClient.Memory`、`GGFramework.GGClient.Runtime` 和 `GGFramework.Core.Memory`。每个客户端创建一个监控器。下例使用包内的 `GGClientMemory.Runtime`，只需要上面的基础安装。宿主在客户端启动成功后调用 `Attach`，传入当前实例和允许回收的日志列表。每次关闭客户端时调用 `Detach`，下一次启动再注册。
 
 ```csharp
-using GGFramework.Core.Memory;
+using System.Collections.Generic;
 using GGFramework.GGClient.Memory;
+using GGFramework.GGClient.Runtime;
 using GGFramework.MemoryIntegration;
 using UnityEngine;
 
-// 下面的成员放入持有 GroupedAssetLoader 的宿主组件。
-ClientMemoryMonitor monitor;
-
-void Start()
+public sealed class MemoryExample : MonoBehaviour
 {
-    long budget = ClientMemoryMonitor.DeviceBudget(SystemInfo.systemMemorySize);
-    monitor = new ClientMemoryMonitor(budget, message => Debug.Log(message));
-    monitor.Register(GGResourceMemory.Loader(budget * 35 / 100,
-        () => loader.CachedBytes, () => loader.PinnedBytes, loader.TrimUnused));
-}
+    private ClientMemoryMonitor monitor;
 
-void Update() => monitor.Tick(Time.realtimeSinceStartupAsDouble);
-void OnDestroy() => monitor?.Dispose();
+    public void Attach(GameClient client, List<string> logs)
+    {
+        Detach();
+        long budget = ClientMemoryMonitor.DeviceBudget(SystemInfo.systemMemorySize);
+        monitor = new ClientMemoryMonitor(budget, message => Debug.Log(message));
+        monitor.Register(GGClientMemory.Runtime(monitor.BudgetBytes / 20, client, logs));
+    }
+
+    private void Update() => monitor?.Tick(Time.realtimeSinceStartupAsDouble);
+
+    public void Detach()
+    {
+        monitor?.Dispose();
+        monitor = null;
+    }
+
+    private void OnDestroy() => Detach();
+}
+```
+
+主线程的 `Update` 负责调用 `Tick`。注册顺序决定全局回收顺序，账户名称唯一。用账户的 `SetBudget` 设置局部上限，用监控器的 `SetBudget` 设置总上限。若另装 GGResource Loading 与 GGResource Memory 及其依赖，可在 `Attach` 中为宿主持有的 `GroupedAssetLoader<T, TTarget>` 实例 `loader` 注册资源账户。场景会替换加载器时，用访问函数读取当前实例。
+
+```csharp
+monitor.Register(GGResourceMemory.Loader(monitor.BudgetBytes * 35 / 100,
+    () => loader.CachedBytes, () => loader.PinnedBytes, () => loader.TrimUnused()));
 ```
 
 MemoryUsage 的两个入参分别为保护字节和可回收字节。一个资源由唯一拥有者计账，借用者不重复统计。回收委托接收目标总量，允许按实际粒度多清理空闲对象，绝不解除活跃租约。无安全释放路径的对象计入保护量。传入记录日志的委托应避免抛异常或修改账户集合。采样异常保留上次结果并设置 Error。监控器不会主动执行 GC 或卸载整个场景。
 
 ## 独立 GPU 预算
 
-在 Start 创建监控器后可加入以下配置。示例假设宿主持有一张需保护的 Texture2D 图集 atlas，且安装了 GGUI 内存包。
+在 `Attach` 创建监控器后可加入以下配置。示例假设宿主持有一张需保护的 Texture2D 图集 atlas，且安装了 GGUI 内存包。
 
 ```csharp
 monitor.Gpu.SetBudget(128L << 20);
@@ -42,11 +69,11 @@ if (!Application.isEditor && monitor.Graphics.DeviceMiB > 0)
 
 Gpu.UsedBytes 是按纹理格式计算的逻辑用量。Graphics.Dedicated 与 Shared 是 Windows 64 位当前进程的异步采样，可能为空。DedicatedLimitBytes 默认为零，启用后专用读数超过上限会触发 GPU 紧急回收。DriverEstimate 是独立估算，不能与上述读数累加。
 
-在并列工作区使用 PowerShell 7 运行 `./Validation/Test-Memory.ps1`，该测试使用真实账户、缓存和监控器，模拟 Unity 计数器与低内存通知。完整注册方式、计量范围和自动验证见 Demo 的 `FrameworkShowcase.Memory.cs`、`documents/memory-monitor.md`。
+把 Core 与 GGClient 放在同一父目录下，在 GGClient 根目录用新的 PowerShell 7.2+ 进程运行 [`./Validation/Test-Memory.ps1`](../Validation/Test-Memory.ps1)，该测试使用真实账户、缓存和监控器，模拟 Unity 计数器与低内存通知。完整注册方式、计量范围和自动验证见 Demo 的 [注册代码](https://github.com/gonglei007/GGFramework-Demo/blob/main/unity_project/Assets/FrameworkShowcase/FrameworkShowcase.Memory.cs)和[监控指南](https://github.com/gonglei007/GGFramework-Demo/blob/main/documents/memory-monitor.md)。
 
 ## Android 与 iOS
 
-移动端 Player 通过默认构造函数自动启用 Unified。传入的预算按 60% 普通内存和 40% GPU 分配。模块上限应按各自组的 BudgetBytes 计算。EffectiveBudgetBytes 反映预警收缩后的有效上限。两个组独立调整上限时仍受各自统一份额约束。若要调整总预算与预留量，可在创建会话时指定策略。
+移动端 Player 通过默认构造函数自动启用 Unified。传入的预算按 60% 普通内存和 40% GPU 分配。模块上限应按各自组的 BudgetBytes 计算。EffectiveBudgetBytes 反映预警收缩后的有效上限。两个组独立调整上限时仍受各自统一份额约束。若要调整总预算与预留量，可用以下代码替换 `Attach` 中默认的监控器构造语句，避免同时注册两个监控器。
 
 ```csharp
 var policy = new UnifiedMemory(128L << 20, 64L << 20);

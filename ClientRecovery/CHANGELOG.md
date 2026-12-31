@@ -1,5 +1,11 @@
 # ClientRecovery 版本记录
 
+## 0.1.0-preview.3
+
+[`recovery-v0.1.0-preview.3`](https://github.com/gonglei007/GGFramework-GGClient/tree/recovery-v0.1.0-preview.3) · [安装与 API](README.md)
+
+依赖更新到 ClientRuntime `0.1.3`。恢复接口和重试语义保持不变。
+
 ## 0.1.0-preview.2
 
 推荐传入 GameClient.SessionContext，保留 ClientScope 构造函数以兼容现有调用。会话失效时取消待完成的恢复，根作用域不受影响。

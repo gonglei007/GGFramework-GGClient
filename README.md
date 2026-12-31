@@ -96,7 +96,7 @@ public sealed class StartupExample : MonoBehaviour
 }
 ```
 
-Unity 完成解析后，在 `Packages/packages-lock.json` 中核对各包的 `source` 和 `hash`。以上三个运行期标签都指向 [284b9b1](https://github.com/gonglei007/GGFramework-GGClient/commit/284b9b17d03226c0cd9bedf2b5a51b06eb379ca0)。各包指南中的早期安装示例对应历史版本，新项目使用上面的组合。
+Unity 完成解析后，在 `Packages/packages-lock.json` 中核对各包的 `source` 和 `hash`。以上三个运行期标签都指向 [284b9b1](https://github.com/gonglei007/GGFramework-GGClient/commit/284b9b17d03226c0cd9bedf2b5a51b06eb379ca0)。在[安装与验证指南](Validation/README.md#安装与锁文件)查看完整清单、各包提交和[升级与回退步骤](Validation/README.md#升级与回退)。
 
 ## 单机与联机接入
 
@@ -191,7 +191,7 @@ flowchart TD
 
 ## 运行期独立验收
 
-以下记录保留当时的版本和验证环境。[六种安装组合与原地回退](Validation/README.md)中的首批运行期标签为 [runtime-v0.1.0-preview.1](https://github.com/gonglei007/GGFramework-GGClient/releases/tag/runtime-v0.1.0-preview.1)、[flow-v0.1.0-preview.1](https://github.com/gonglei007/GGFramework-GGClient/releases/tag/flow-v0.1.0-preview.1) 和 [recovery-v0.1.0-preview.1](https://github.com/gonglei007/GGFramework-GGClient/releases/tag/recovery-v0.1.0-preview.1)。
+以下记录保留当时的版本和验证环境。[六种安装组合与原地回退](Validation/README.md#历史验收)中的首批运行期标签为 [runtime-v0.1.0-preview.1](https://github.com/gonglei007/GGFramework-GGClient/releases/tag/runtime-v0.1.0-preview.1)、[flow-v0.1.0-preview.1](https://github.com/gonglei007/GGFramework-GGClient/releases/tag/flow-v0.1.0-preview.1) 和 [recovery-v0.1.0-preview.1](https://github.com/gonglei007/GGFramework-GGClient/releases/tag/recovery-v0.1.0-preview.1)。
 
 ### 运行期 0.1.0-preview.1 公开 Git 验收
 

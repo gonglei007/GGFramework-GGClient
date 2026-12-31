@@ -1,5 +1,11 @@
 # ClientRuntime 版本记录
 
+## 0.1.3
+
+[`runtime-v0.1.3`](https://github.com/gonglei007/GGFramework-GGClient/tree/runtime-v0.1.3) · [安装与 API](README.md)
+
+ClientFlow 创建的场景作用域由流程负责释放。业务代码通过 `IClientContext` 登记资源，可自行结束由 `CreateChild` 创建的子作用域。
+
 ## 0.1.2
 
 模块作用域与根、会话一样由 GameClient 释放。模块自行释放活动作用域会抛出 InvalidOperationException。
