@@ -43,7 +43,11 @@ public sealed class ClientProbe : MonoBehaviour
         Require(client.State == ClientState.Suspended, "suspend");
         client.Resume();
         Require(client.State == ClientState.Running, "resume");
+#if LEGACY_API
         var old = client.Session;
+#else
+        var old = client.SessionContext;
+#endif
         var lease = old.Own(new Lease());
 
 #if HAS_STARTUP
@@ -72,7 +76,11 @@ public sealed class ClientProbe : MonoBehaviour
         {
             await flow.SwitchAsync("bad", stage =>
             {
+#if LEGACY_API
                 stage.Scope.Own(partial);
+#else
+                stage.Context.Own(partial);
+#endif
                 throw new FormatException();
             });
         }
@@ -91,7 +99,12 @@ public sealed class ClientProbe : MonoBehaviour
         Require(login == RecoveryResult.LoginRequired && recovery.Attempts == 1, "login without retry");
 #endif
         client.ReplaceSession();
-        Require(!old.IsCurrent && client.Session.IsCurrent && lease.Calls == 1 && releases == 0, "account switch");
+#if LEGACY_API
+        var fresh = client.Session;
+#else
+        var fresh = client.SessionContext;
+#endif
+        Require(!old.IsCurrent && fresh.IsCurrent && lease.Calls == 1 && releases == 0, "account switch");
 #if HAS_STARTUP
         Require(retained.Calls == 1, "session releases handoff once");
 #endif

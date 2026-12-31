@@ -1,0 +1,355 @@
+{
+  "unity": "6000.7.0f1",
+  "player": "Windows x64 Mono, batchmode, nographics",
+  "source": "Public Git, clean host per combination; one host per migration sequence",
+  "validationFiles": {
+    "Test-Packages.ps1": "3818361611e93bfc96472d49ec51866654445e007f14775b46ec327fb9c083e2",
+    "ClientProbe.cs": "bfc855740c98bda96aae364baa223082203a5dd146fbe2041818ba1f48d01248",
+    "ClientIntegrationTests.cs": "af0d1afbcdd66a7544ee671103cc7afb71cb695a42ba1ae8912b13231d61a731",
+    "ClientProbeBuild.cs": "3835ca89713ca1e9393f70c6ec7922269d660b919e4ba3938b243b2d9289781b"
+  },
+  "fixed": {
+    "Core": {
+      "version": "0.4.0-preview.3",
+      "reference": "v0.4.0-preview.3",
+      "commit": "7bb636fafc54521676da4e7ac08a7d98e4ad9876"
+    },
+    "Startup": {
+      "version": "0.1.0-preview.2",
+      "reference": "v0.1.0-preview.2",
+      "commit": "74628d0aa0b03358f5da8c00f579762f3ce4746e"
+    }
+  },
+  "releases": {
+    "current": {
+      "commit": "284b9b17d03226c0cd9bedf2b5a51b06eb379ca0",
+      "references": {
+        "Runtime": "runtime-v0.1.3",
+        "Flow": "flow-v0.1.0-preview.3",
+        "Recovery": "recovery-v0.1.0-preview.3"
+      },
+      "versions": {
+        "Runtime": "0.1.3",
+        "Flow": "0.1.0-preview.3",
+        "Recovery": "0.1.0-preview.3"
+      }
+    },
+    "previous": {
+      "commit": "22f449fab20a59c8c44c1c653dff9074980e396d",
+      "references": {
+        "Runtime": "runtime-v0.1.2",
+        "Flow": "flow-v0.1.0-preview.2",
+        "Recovery": "recovery-v0.1.0-preview.2"
+      },
+      "versions": {
+        "Runtime": "0.1.2",
+        "Flow": "0.1.0-preview.2",
+        "Recovery": "0.1.0-preview.2"
+      }
+    },
+    "preview1": {
+      "commit": "655730ce3577d6776933671047d7cf565349e41f",
+      "references": {
+        "Runtime": "runtime-v0.1.0-preview.1",
+        "Flow": "flow-v0.1.0-preview.1",
+        "Recovery": "recovery-v0.1.0-preview.1"
+      },
+      "versions": {
+        "Runtime": "0.1.0-preview.1",
+        "Flow": "0.1.0-preview.1",
+        "Recovery": "0.1.0-preview.1"
+      }
+    },
+    "development": {
+      "commit": "38de9aae6c758f72dc243c2dc6d501c01f3a95d4",
+      "references": {
+        "Runtime": "38de9aae6c758f72dc243c2dc6d501c01f3a95d4",
+        "Flow": "38de9aae6c758f72dc243c2dc6d501c01f3a95d4",
+        "Recovery": "38de9aae6c758f72dc243c2dc6d501c01f3a95d4"
+      },
+      "versions": {
+        "Runtime": "0.1.0-preview.1",
+        "Flow": "0.1.0-preview.1",
+        "Recovery": "0.1.0-preview.1"
+      }
+    }
+  },
+  "probeGroups": {
+    "Runtime": [
+      "start",
+      "suspend",
+      "resume",
+      "account switch",
+      "restart",
+      "idempotent shutdown"
+    ],
+    "Flow": [
+      "failed scene rollback",
+      "scene commit",
+      "old scene retired"
+    ],
+    "Recovery": [
+      "transient retry",
+      "login without retry",
+      "old recovery rejected"
+    ],
+    "Startup": [
+      "one-time handoff",
+      "handoff survives startup disposal",
+      "session releases handoff once"
+    ]
+  },
+  "installations": [
+    {
+      "combination": "Runtime",
+      "mode": "Tags",
+      "phase": "Tags",
+      "release": "current",
+      "unity": "6000.7.0f1",
+      "resolutionRetries": 0,
+      "editMode": 16,
+      "integration": 0,
+      "editor": 6,
+      "windows": 6,
+      "finished": "2026-12-31T22:14:07+08:00",
+      "sha256": {
+        "packages-lock.json": "7ca09c22bef6c18f07145d5e70773446c60f4ce53d0ebea1edffafb234a1cdda",
+        "tests.xml": "fea009722c78bcac04329d19d58e90a0b6881720a72f516694f0726d1790245e",
+        "editor.txt": "570160cc52e0044434b7d5b6540a6d1212a5fa2993b846b60a3721cd2c6d65ed",
+        "player.txt": "570160cc52e0044434b7d5b6540a6d1212a5fa2993b846b60a3721cd2c6d65ed"
+      }
+    },
+    {
+      "combination": "Flow",
+      "mode": "Tags",
+      "phase": "Tags",
+      "release": "current",
+      "unity": "6000.7.0f1",
+      "resolutionRetries": 0,
+      "editMode": 25,
+      "integration": 0,
+      "editor": 9,
+      "windows": 9,
+      "finished": "2026-12-31T22:15:37+08:00",
+      "sha256": {
+        "packages-lock.json": "00c20aca9cfa168dce6b8a659bea989044a78be36dce6f6ebbc6366f746672f3",
+        "tests.xml": "be2e954570c1b375b4b1aa0f4d268ed634a954d2ed127513867fa04dd794e769",
+        "editor.txt": "375bbbd8837c903989680fa838fd774a81046acd5a2ea119f9cd3ac3e4cd6a6b",
+        "player.txt": "375bbbd8837c903989680fa838fd774a81046acd5a2ea119f9cd3ac3e4cd6a6b"
+      }
+    },
+    {
+      "combination": "Recovery",
+      "mode": "Tags",
+      "phase": "Tags",
+      "release": "current",
+      "unity": "6000.7.0f1",
+      "resolutionRetries": 0,
+      "editMode": 26,
+      "integration": 0,
+      "editor": 9,
+      "windows": 9,
+      "finished": "2026-12-31T22:17:41+08:00",
+      "sha256": {
+        "packages-lock.json": "7390861fbc6faf9a96a103781ea61b843206c9b64060daf205d24d1c368e63d5",
+        "tests.xml": "97b5a8d270f7cdab653970b576c337e94690f7d1bbb089f785f8905931e4111c",
+        "editor.txt": "2ef9ecde37c32f768e7b38d39d1c666dcc8f3d0f8ee035263ad1731a1b6a076f",
+        "player.txt": "2ef9ecde37c32f768e7b38d39d1c666dcc8f3d0f8ee035263ad1731a1b6a076f"
+      }
+    },
+    {
+      "combination": "Trio",
+      "mode": "Tags",
+      "phase": "Tags",
+      "release": "current",
+      "unity": "6000.7.0f1",
+      "resolutionRetries": 0,
+      "editMode": 37,
+      "integration": 2,
+      "editor": 12,
+      "windows": 12,
+      "finished": "2026-12-31T22:23:42+08:00",
+      "sha256": {
+        "packages-lock.json": "0e5e95d1e0d31a8f29b51c960ce85ed64d8bf5b0e56e319d05b98d08720b962e",
+        "tests.xml": "bbfed2b6b647a20441b50ea2f276dd4a8233e34af4d4df66479547e17cb0be34",
+        "editor.txt": "e7c7e89f7ba599c0875450d5203abbae1dac114eb3ddcdb42f037360f1dfc303",
+        "player.txt": "e7c7e89f7ba599c0875450d5203abbae1dac114eb3ddcdb42f037360f1dfc303"
+      }
+    },
+    {
+      "combination": "StartupRuntime",
+      "mode": "Tags",
+      "phase": "Tags",
+      "release": "current",
+      "unity": "6000.7.0f1",
+      "resolutionRetries": 0,
+      "editMode": 29,
+      "integration": 1,
+      "editor": 9,
+      "windows": 9,
+      "finished": "2026-12-31T22:26:26+08:00",
+      "sha256": {
+        "packages-lock.json": "7dbd9e6af56ce8bf865225e3da723a39e840b200317c8e23ef6bb5c08d5d5991",
+        "tests.xml": "52677c16c9d1cd9382fdbf69179ffd5cc927c80d84924036237425f95e6c7b52",
+        "editor.txt": "9311897c422dc121aa8e390d272bc7f43b3214d694c21b1e07f601c0c2afac04",
+        "player.txt": "9311897c422dc121aa8e390d272bc7f43b3214d694c21b1e07f601c0c2afac04"
+      }
+    },
+    {
+      "combination": "All",
+      "mode": "Tags",
+      "phase": "Tags",
+      "release": "current",
+      "unity": "6000.7.0f1",
+      "resolutionRetries": 0,
+      "editMode": 50,
+      "integration": 3,
+      "editor": 15,
+      "windows": 15,
+      "finished": "2026-12-31T22:27:51+08:00",
+      "sha256": {
+        "packages-lock.json": "e3458d2b59fa84bbc3a7d779585690f25cd882e859f934cc2b3722031d63c072",
+        "tests.xml": "450ebc6e061e126b4b4dd7b7a6c4cac2e269e0a116d73d0c3780b5e82347c376",
+        "editor.txt": "724df1aaa1942cbaaaf80c0c2796bbdc4051ac6839e7e7dfec3fae3cb59b629a",
+        "player.txt": "724df1aaa1942cbaaaf80c0c2796bbdc4051ac6839e7e7dfec3fae3cb59b629a"
+      }
+    }
+  ],
+  "migration": [
+    {
+      "combination": "All",
+      "mode": "Migration",
+      "phase": "Before",
+      "release": "previous",
+      "unity": "6000.7.0f1",
+      "resolutionRetries": 0,
+      "editMode": 49,
+      "integration": 3,
+      "editor": 15,
+      "windows": 15,
+      "finished": "2026-12-31T22:15:51+08:00",
+      "sha256": {
+        "packages-lock.json": "2fce8e1421ab2db630b7974711044e0db9b124ddc0aab2f8a32e7812c1b804d7",
+        "tests.xml": "f2e58045124427132f27cae6429478ce5684e528af3938241cae2d41cba12a78",
+        "editor.txt": "724df1aaa1942cbaaaf80c0c2796bbdc4051ac6839e7e7dfec3fae3cb59b629a",
+        "player.txt": "724df1aaa1942cbaaaf80c0c2796bbdc4051ac6839e7e7dfec3fae3cb59b629a"
+      }
+    },
+    {
+      "combination": "All",
+      "mode": "Migration",
+      "phase": "Tags",
+      "release": "current",
+      "unity": "6000.7.0f1",
+      "resolutionRetries": 0,
+      "editMode": 50,
+      "integration": 3,
+      "editor": 15,
+      "windows": 15,
+      "finished": "2026-12-31T22:17:39+08:00",
+      "sha256": {
+        "packages-lock.json": "e3458d2b59fa84bbc3a7d779585690f25cd882e859f934cc2b3722031d63c072",
+        "tests.xml": "82da940a678a78d3047fbbc4d2b5398273ea1f42843597700036558aeb145b52",
+        "editor.txt": "724df1aaa1942cbaaaf80c0c2796bbdc4051ac6839e7e7dfec3fae3cb59b629a",
+        "player.txt": "724df1aaa1942cbaaaf80c0c2796bbdc4051ac6839e7e7dfec3fae3cb59b629a"
+      }
+    },
+    {
+      "combination": "All",
+      "mode": "Migration",
+      "phase": "Rollback",
+      "release": "previous",
+      "unity": "6000.7.0f1",
+      "resolutionRetries": 0,
+      "editMode": 49,
+      "integration": 3,
+      "editor": 15,
+      "windows": 15,
+      "finished": "2026-12-31T22:23:40+08:00",
+      "sha256": {
+        "packages-lock.json": "2fce8e1421ab2db630b7974711044e0db9b124ddc0aab2f8a32e7812c1b804d7",
+        "tests.xml": "8f43b369c162c5b53200c72c78f97769b82ca82a92e4110791b1a8353158297c",
+        "editor.txt": "724df1aaa1942cbaaaf80c0c2796bbdc4051ac6839e7e7dfec3fae3cb59b629a",
+        "player.txt": "724df1aaa1942cbaaaf80c0c2796bbdc4051ac6839e7e7dfec3fae3cb59b629a"
+      }
+    }
+  ],
+  "historicalMigration": [
+    {
+      "combination": "All",
+      "mode": "Migration",
+      "phase": "Before",
+      "release": "development",
+      "unity": "6000.7.0f1",
+      "resolutionRetries": 0,
+      "editMode": 26,
+      "integration": 0,
+      "editor": 15,
+      "windows": 15,
+      "finished": "2026-12-31T22:23:43+08:00",
+      "sha256": {
+        "packages-lock.json": "1f6aef5896fcf7e025fe5f4c2dc4ea9c788c03bc6459fde69ad9c739cf01147a",
+        "tests.xml": "43d8ed056288df7fcd7ab01bf72a8c6de240ec092dc898aab3dfef4d6e6e1098",
+        "editor.txt": "724df1aaa1942cbaaaf80c0c2796bbdc4051ac6839e7e7dfec3fae3cb59b629a",
+        "player.txt": "724df1aaa1942cbaaaf80c0c2796bbdc4051ac6839e7e7dfec3fae3cb59b629a"
+      }
+    },
+    {
+      "combination": "All",
+      "mode": "Migration",
+      "phase": "Tags",
+      "release": "preview1",
+      "unity": "6000.7.0f1",
+      "resolutionRetries": 0,
+      "editMode": 37,
+      "integration": 0,
+      "editor": 15,
+      "windows": 15,
+      "finished": "2026-12-31T22:25:02+08:00",
+      "sha256": {
+        "packages-lock.json": "c86667d92b44e5d399cfe4715806acfcc4f1a0cf44d2fd8fa37d7a6264878e8e",
+        "tests.xml": "7e50a2382f09f3acf98fb780943ec4f95ffee2f0bea2da46c38a6280ab9f8e00",
+        "editor.txt": "724df1aaa1942cbaaaf80c0c2796bbdc4051ac6839e7e7dfec3fae3cb59b629a",
+        "player.txt": "724df1aaa1942cbaaaf80c0c2796bbdc4051ac6839e7e7dfec3fae3cb59b629a"
+      }
+    },
+    {
+      "combination": "All",
+      "mode": "Migration",
+      "phase": "Rollback",
+      "release": "development",
+      "unity": "6000.7.0f1",
+      "resolutionRetries": 0,
+      "editMode": 26,
+      "integration": 0,
+      "editor": 15,
+      "windows": 15,
+      "finished": "2026-12-31T22:26:02+08:00",
+      "sha256": {
+        "packages-lock.json": "1f6aef5896fcf7e025fe5f4c2dc4ea9c788c03bc6459fde69ad9c739cf01147a",
+        "tests.xml": "2f0703aa6092e2b943b8e7021280c280fcc91557cbd070eaee6e39edb01d1103",
+        "editor.txt": "724df1aaa1942cbaaaf80c0c2796bbdc4051ac6839e7e7dfec3fae3cb59b629a",
+        "player.txt": "724df1aaa1942cbaaaf80c0c2796bbdc4051ac6839e7e7dfec3fae3cb59b629a"
+      }
+    }
+  ],
+  "minimum": {
+    "combination": "Runtime",
+    "mode": "RuntimeRelease",
+    "phase": "RuntimeRelease",
+    "release": "current",
+    "unity": "6000.3.13f1",
+    "resolutionRetries": 0,
+    "editMode": 16,
+    "integration": 0,
+    "editor": 6,
+    "windows": 6,
+    "finished": "2026-12-31T22:29:05+08:00",
+    "sha256": {
+      "packages-lock.json": "cc172e65554e57532e83ab1b2daab718ff166d09a73c241aafe45239cfbc7ac1",
+      "tests.xml": "ddf26482f36d80abba9c7223867a926d59d7ac836b2061732e1b1c938e3dc41d",
+      "editor.txt": "570160cc52e0044434b7d5b6540a6d1212a5fa2993b846b60a3721cd2c6d65ed",
+      "player.txt": "570160cc52e0044434b7d5b6540a6d1212a5fa2993b846b60a3721cd2c6d65ed"
+    }
+  }
+}

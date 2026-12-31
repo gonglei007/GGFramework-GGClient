@@ -191,6 +191,14 @@ flowchart TD
 
 ## 运行期独立验收
 
+### 当前标签与原地回退
+
+Unity `6000.7.0f1` 下，[六种公开 Git 安装组合](Validation/README.md#当前标签验收)全部通过。Runtime `0.1.3`、Flow 与 Recovery `0.1.0-preview.3` 配合 ClientStartup `0.1.0-preview.2` 时，完整组合 Edit Mode **50/50**，Editor 和 Windows x64 Mono Player 各 **15/15**。上一组发布版和首批预览版的[两条升级回退路径](Validation/README.md#同工程往返记录)均恢复到初始锁文件。
+
+[复现六种组合](Validation/README.md#六种空工程组合) · [机器可读验收摘要](Validation/release-284b9b1.json)
+
+### 历史安装记录
+
 以下记录保留当时的版本和验证环境。[六种安装组合与原地回退](Validation/README.md#历史验收)中的首批运行期标签为 [runtime-v0.1.0-preview.1](https://github.com/gonglei007/GGFramework-GGClient/releases/tag/runtime-v0.1.0-preview.1)、[flow-v0.1.0-preview.1](https://github.com/gonglei007/GGFramework-GGClient/releases/tag/flow-v0.1.0-preview.1) 和 [recovery-v0.1.0-preview.1](https://github.com/gonglei007/GGFramework-GGClient/releases/tag/recovery-v0.1.0-preview.1)。
 
 ### 运行期 0.1.0-preview.1 公开 Git 验收
