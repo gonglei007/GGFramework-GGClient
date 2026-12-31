@@ -1,43 +1,130 @@
 # GGFramework-GGClient
 
-[统一内存监控接入](Memory/README.md) · 与工作区 Core 配套的源码版本，包含主线程采样、软预算和低内存回收。
+[![ClientStartup v0.1.0-preview.2](https://img.shields.io/badge/ClientStartup-v0.1.0--preview.2-2563eb)](https://github.com/gonglei007/GGFramework-GGClient/releases/tag/v0.1.0-preview.2) [![ClientRuntime v0.1.3](https://img.shields.io/badge/ClientRuntime-v0.1.3-2563eb)](https://github.com/gonglei007/GGFramework-GGClient/tree/runtime-v0.1.3) [![ClientFlow v0.1.0-preview.3](https://img.shields.io/badge/ClientFlow-v0.1.0--preview.3-2563eb)](https://github.com/gonglei007/GGFramework-GGClient/tree/flow-v0.1.0-preview.3) [![ClientRecovery v0.1.0-preview.3](https://img.shields.io/badge/ClientRecovery-v0.1.0--preview.3-2563eb)](https://github.com/gonglei007/GGFramework-GGClient/tree/recovery-v0.1.0-preview.3)
 
-GGFramework 的客户端流程模块。通过独立 UPM 包组合启动、运行、流程切换与恢复。宿主定义服务、场景和业务规则，单机可完全省去认证和网络适配器。
+GGClient 帮你组织游戏从启动、进入大厅、切换场景到退出的全过程。你可以只用 ClientStartup 跑通离线启动，也可以按需加入会话管理、切场和断线恢复。具体加载哪些资源、如何登录、何时进入游戏，由宿主决定。
 
-[![ClientStartup v0.1.0-preview.2](https://img.shields.io/badge/ClientStartup-v0.1.0--preview.2-2563eb)](https://github.com/gonglei007/GGFramework-GGClient/releases/tag/v0.1.0-preview.2) [![ClientRuntime v0.1.2](https://img.shields.io/badge/ClientRuntime-v0.1.2-2563eb)](https://github.com/gonglei007/GGFramework-GGClient/tree/runtime-v0.1.2) [![ClientFlow v0.1.0-preview.2](https://img.shields.io/badge/ClientFlow-v0.1.0--preview.2-2563eb)](https://github.com/gonglei007/GGFramework-GGClient/tree/flow-v0.1.0-preview.2) [![ClientRecovery v0.1.0-preview.2](https://img.shields.io/badge/ClientRecovery-v0.1.0--preview.2-2563eb)](https://github.com/gonglei007/GGFramework-GGClient/tree/recovery-v0.1.0-preview.2)
+[选择模块](#核心能力与模块职责) · [快速开始](#快速开始) · [单机与联机](#单机与联机接入) · [体验 Demo](#demo-体验入口) · [统一内存监控](#统一内存监控) · [验收记录](#运行期独立验收) · [迭代计划](#迭代计划)
 
-**[发布状态](https://github.com/gonglei007/GGFramework-Docs/blob/main/roadmap/package-status.md#ggclient)**　ClientRuntime 使用补丁版本，其他三个包仍为公开预览。ClientStartup 单独发布，三个运行期包分别使用带包名前缀的标签。
+## 客户端全生命周期
 
-[框架迭代计划与当前任务](https://github.com/gonglei007/GGFramework-Docs/blob/main/roadmap/project-milestone-backlog.md)
+以 Demo 的「云海航线」为例，沿图从上往下读。离线和联机共用一个大厅，联机路径多一次认证。切换账号时可以保留全局服务，退出游戏时再停止整个客户端。
 
-## 选择客户端包
+<p align="center">
+  <a href="images/client-lifecycle.svg"><img src="images/client-lifecycle.png" width="600" alt="从离线或联机启动到大厅、闯关、恢复、换号与退出"></a>
+</p>
 
-| 包 | 依赖 | 用途 |
+<p align="center"><a href="images/client-lifecycle.png">PNG 原图</a> · <a href="images/client-lifecycle.svg">SVG 源图</a></p>
+
+## 核心能力与模块职责
+
+| 想解决的问题 | 选择的包 | 宿主负责 |
 | --- | --- | --- |
-| [ClientStartup](ClientStartup/README.md) | Core | 启动阶段、失败清理、成功交接 |
-| [ClientRuntime](ClientRuntime/README.md) | Core | 模块生命周期、前后台、重启与会话资源管理。0.1.0 新增任务替换和播放生命周期，最低 Unity 6000.3.13f1 |
-| [ClientFlow](ClientFlow/README.md) | ClientRuntime | 异步准备、进度、取消和失败回退 |
-| [ClientRecovery](ClientRecovery/README.md) | ClientRuntime | 会话内合并恢复请求、有限重试和重新登录决策 |
+| 启动失败后如何清理，成功后哪些资源留给大厅？ | [ClientStartup](ClientStartup/README.md) 按顺序执行阶段，隔离每次尝试 | 注册阶段，决定重试或回退，领取交接 |
+| 换号时如何释放账号资源并保留全局服务？ | [ClientRuntime](ClientRuntime/README.md#注册运行与停止) 管理模块、前后台事件和资源作用域 | 注册模块，将资源登记在合适的作用域 |
+| 新场景没准备好时如何保留原场景？ | [ClientFlow](ClientFlow/README.md#接入) 管理候选流程、进度和提交 | 实际加载、展示和卸载 Unity 场景 |
+| 回到前台又收到重连通知时如何避免重复恢复？ | [ClientRecovery](ClientRecovery/README.md#接入) 合并并发请求并限制重试次数 | 验证会话、恢复订阅、补拉数据，决定是否回到登录页 |
 
-ClientFlow 和 ClientRecovery preview.2 接受 IClientContext，依赖 ClientRuntime [0.1.2](ClientRuntime/README.md)，最低 Unity 6000.3.13f1。此前三个运行期包的 UPM 版本均为 `0.1.0-preview.1`，分别使用 [runtime-v0.1.0-preview.1](https://github.com/gonglei007/GGFramework-GGClient/releases/tag/runtime-v0.1.0-preview.1)、[flow-v0.1.0-preview.1](https://github.com/gonglei007/GGFramework-GGClient/releases/tag/flow-v0.1.0-preview.1) 和 [recovery-v0.1.0-preview.1](https://github.com/gonglei007/GGFramework-GGClient/releases/tag/recovery-v0.1.0-preview.1)。无前缀的 v0.1.0-preview.1 和 v0.1.0-preview.2 标签仅对应 ClientStartup。[六种安装组合与原地回退](Validation/README.md)
+## 模块依赖与安装选择
 
-```mermaid
-flowchart LR
-    A[启动尝试] -->|成功并领取交接| S[运行期会话]
-    R[GameClient] --> M[全局模块]
-    R --> S
-    S --> F[场景流程]
-    S --> C[恢复协调器]
-    S -->|更换账号| N[新会话]
-    R -->|停止| D[使回调失效并逆序释放]
+箭头指向被依赖的包。ClientStartup 和 ClientRuntime 可分别安装。已有启动流程的项目可以直接从 ClientRuntime 开始，按需加装 ClientFlow 或 ClientRecovery。
+
+<p align="center">
+  <a href="images/client-packages.svg"><img src="images/client-packages.png" width="600" alt="四个客户端包对 Core 的依赖与可选的 GGUser 和内存监控接入"></a>
+</p>
+
+<p align="center"><a href="images/client-packages.png">PNG 原图</a> · <a href="images/client-packages.svg">SVG 源图</a></p>
+
+**版本选择**　ClientRuntime 单独使用时最低支持 Unity `6000.3.13f1`。ClientStartup、ClientFlow 和 ClientRecovery 要求 Unity `6000.7`。ClientRuntime 已发布补丁版本，其他三个包处于公开预览阶段。各包版本见[发布状态](https://github.com/gonglei007/GGFramework-Docs/blob/main/roadmap/package-status.md#ggclient)。无前缀的 `v0.1.0-preview.1` 和 `v0.1.0-preview.2` 标签只对应 ClientStartup。
+
+## 快速开始
+
+### 跑通离线启动
+
+在 Unity `6000.7` 项目的 `Packages/manifest.json` 中，将下面两项合并到已有的 `dependencies`。保留项目的其他依赖。
+
+```json
+{
+  "dependencies": {
+    "com.gonglei.ggframework.core": "https://github.com/gonglei007/GGFramework-Core.git#v0.4.0-preview.3",
+    "com.gonglei.ggframework.ggclient.startup": "https://github.com/gonglei007/GGFramework-GGClient.git?path=/ClientStartup#v0.1.0-preview.2"
+  }
+}
 ```
 
-启动和运行可独立使用。大厅接收交接后，将其登记在 Session。换账号时只结束会话和所属场景，客户端服务可继续运行。退出时停止所有模块。
+把下面的组件保存为 `StartupExample.cs`，挂到空场景中的 GameObject 上，点击 Play。在 Console 中依次看到「检查本地数据」「初始化大厅」「进入大厅」即可确认阶段顺序。把两个示例阶段替换为项目实际的异步操作。
 
-- [GGFramework Core](https://github.com/gonglei007/GGFramework-Core)
-- [Demo 客户端启动体验](https://github.com/gonglei007/GGFramework-Demo/blob/main/documents/client-startup-showcase.md)
+```csharp
+using System.Threading.Tasks;
+using GGFramework.GGClient.Startup;
+using UnityEngine;
 
-## ClientStartup 启动流程
+public sealed class StartupExample : MonoBehaviour
+{
+    private async void Start()
+    {
+        using var flow = new StartupFlow(new[]
+        {
+            new StartupStage("Check", _ => LogStage("检查本地数据")),
+            new StartupStage("Init", _ => LogStage("初始化大厅"))
+        });
+
+        var result = await flow.RunAsync();
+        if (result.State == StartupState.Succeeded)
+            Debug.Log("进入大厅");
+    }
+
+    private static Task LogStage(string message)
+    {
+        Debug.Log(message);
+        return Task.CompletedTask;
+    }
+}
+```
+
+### 加入运行期能力
+
+保留 [Core](https://github.com/gonglei007/GGFramework-Core)，按需合并下面的条目。只做会话管理时保留 Runtime 一项即可。Flow 和 Recovery 均依赖 Runtime `0.1.3`，两者可独立选装。
+
+```json
+{
+  "dependencies": {
+    "com.gonglei.ggframework.ggclient.runtime": "https://github.com/gonglei007/GGFramework-GGClient.git?path=/ClientRuntime#runtime-v0.1.3",
+    "com.gonglei.ggframework.ggclient.flow": "https://github.com/gonglei007/GGFramework-GGClient.git?path=/ClientFlow#flow-v0.1.0-preview.3",
+    "com.gonglei.ggframework.ggclient.recovery": "https://github.com/gonglei007/GGFramework-GGClient.git?path=/ClientRecovery#recovery-v0.1.0-preview.3"
+  }
+}
+```
+
+Unity 完成解析后，在 `Packages/packages-lock.json` 中核对各包的 `source` 和 `hash`。以上三个运行期标签都指向 [284b9b1](https://github.com/gonglei007/GGFramework-GGClient/commit/284b9b17d03226c0cd9bedf2b5a51b06eb379ca0)。各包指南中的早期安装示例对应历史版本，新项目使用上面的组合。
+
+## 单机与联机接入
+
+| 路径 | 启动阶段 | 大厅接收 |
+| --- | --- | --- |
+| 离线探索 | 检查本地数据 → 更新与加载 → 预加载大厅资源 → 初始化 | 启动数据和已预加载的资源 |
+| 联机探索 | 在数据加载后、预加载大厅资源前，通过 `GameServerStartup.CreateStage` 插入登录阶段 | 同样的资源，另加已登录的 `GameServerSession` |
+
+单机启动可省去 GGUser 和网络适配器。联机宿主按需安装 [GGUser 启动适配包](https://github.com/gonglei007/GGFramework-GGUser/blob/a6ace652db0fbdc1a70ddab696833a858312f079/Startup/README.md)，提供渠道票据、认证传输和会话工厂。大厅用交接的会话请求受保护资料，无需再次登录。
+
+Demo 在创建流程前读取 `StartupSettings.json`，配置更新来源、超时、下载重试、回退策略和目标大厅。启用回退后，更新校验失败时，Demo 的热更适配器可以读取本次已安装的 v1 继续启动。[Demo 启动指南](https://github.com/gonglei007/GGFramework-Demo/blob/main/documents/client-startup-showcase.md)
+
+## 启动与资源交接
+
+从 Unity 主线程运行 `StartupFlow`。`Current` 提供当前阶段和已完成阶段数。每个阶段把 `CancellationToken` 交给实际的异步操作，写回结果前检查 `StartupContext.IsCurrent`。
+
+<p align="center">
+  <a href="images/startup-sequence.svg"><img src="images/startup-sequence.png" width="600" alt="宿主调用 StartupFlow 执行阶段、释放临时资源并领取交接"></a>
+</p>
+
+<p align="center"><a href="images/startup-sequence.png">PNG 原图</a> · <a href="images/startup-sequence.svg">SVG 源图</a></p>
+
+- **登记资源**　`context.TryOwn(resource)` 登记临时资源。需要留给大厅时传入 `transferOnSuccess: true`。过期尝试登记的新资源会被立即释放。
+- **领取交接**　宿主确认结果仍属于当前请求后，调用 `flow.TryTakeHandoff(result, out var handoff)`。只有成功且有保留资源时才能领取一次。上面的最小示例没有保留资源，启动成功时该方法也会返回 `false`。
+- **取消或失败**　取消时调用 `Cancel()`，旧尝试失效并清理资源。失败时检查失败阶段和异常。需要重试时重新调用 `RunAsync()`，从第一个阶段开始。
+
+<details>
+<summary>展开查看启动失败、取消和重试的分支</summary>
 
 ```mermaid
 flowchart TD
@@ -60,26 +147,51 @@ flowchart TD
     Failed -->|调用方重试| Start
 ```
 
-`StartupFlow` 管理阶段顺序、进度和尝试归属。产品适配器定义各阶段的网络、更新、资源加载及初始化逻辑，在发布异步结果前检查 `StartupContext.IsCurrent`。重试从第一个阶段开始。
+</details>
 
-Demo 通过 `StartupSettings.json` 配置更新来源、超时、下载重试、回退策略和目标大厅。启动阶段依次检查本地数据、执行更新并加载资源、初始化大厅数据。启用回退时，Demo 的热更适配器可在更新校验失败后读取本次已安装的 v1，再完成启动。 [ClientStartup 接入指南](ClientStartup/README.md) · [Demo 启动体验](https://github.com/gonglei007/GGFramework-Demo/blob/main/documents/client-startup-showcase.md)
+[资源交接 API](ClientStartup/README.md#启动资源与大厅交接) · [ClientStartup preview.2 发布](https://github.com/gonglei007/GGFramework-GGClient/releases/tag/v0.1.0-preview.2)
 
-preview.2 增加每次尝试的临时资源和大厅交接。宿主可为阶段取得的资源登记归属，只有当前尝试成功时才允许领取交接。[资源交接 API](ClientStartup/README.md#启动资源与大厅交接) · [preview.2 发布](https://github.com/gonglei007/GGFramework-GGClient/releases/tag/v0.1.0-preview.2)
+## 运行期资源作用域
 
-## Demo 默认入口与产品接线
+`GameClient` 启动后，模块和账号会话各自持有资源。Demo 通过 `client.SessionContext.Own(handoff)` 将启动资源交给当前会话。场景、页面和单局都可以随账号结束，也可以各自提前结束。
 
-Demo 的 **Play Showcase** 和 Windows Player 默认进入 `ClientStartup.unity`。开发者在同一场景选择离线或联机，成功后进入同一大厅。[Demo 启动指南](https://github.com/gonglei007/GGFramework-Demo/blob/ca561116681d09bef9e30c1779c9a6175a71148d/documents/client-startup-showcase.md)
+<p align="center">
+  <a href="images/runtime-scopes.svg"><img src="images/runtime-scopes.png" width="600" alt="全局模块、账号会话及其场景、页面、单局资源的释放时机"></a>
+</p>
 
-| 启动方式 | 宿主接线 | 大厅交接 |
-| --- | --- | --- |
-| 离线 | 单机宿主只需 Core 与 ClientStartup，可注册读档、资源加载及初始化阶段。Demo 离线启动跳过游戏服认证。 | 启动数据 |
-| 联机 | 按需挂载 GGUser 的启动适配包。在数据加载之后、初始化大厅之前，用 `GameServerStartup.CreateStage` 接入渠道票据、认证传输及会话工厂。 | 启动数据和已登录的 `GameServerSession` |
+<p align="center"><a href="images/runtime-scopes.png">PNG 原图</a> · <a href="images/runtime-scopes.svg">SVG 源图</a></p>
 
-宿主通过 `TryTakeHandoff` 领取当前成功尝试的资源并交给大厅。联机大厅用交接会话读取受保护资料，卸载时释放会话。失败、取消和迟到结果由启动尝试的生命周期处理。[GGUser 启动适配包](https://github.com/gonglei007/GGFramework-GGUser/blob/a6ace652db0fbdc1a70ddab696833a858312f079/Startup/README.md)
+框架管理根、模块和会话的生命周期。业务通过 `IClientContext` 借用上下文，用 `Own` 登记资源，用 `Defer` 登记清理动作。需要提前结束一组工作时，用 `CreateChild("Round")` 创建并自行释放子作用域。切换账号调用 `ReplaceSession()`，退出调用 `Stop()`。[资源交接与切换账号](ClientRuntime/README.md#资源交接与切换账号)
 
-模块可以独立体验。Editor 使用 **GGFramework → Demo → Modules** 下的 **Play Feature Lobby** 和 **Play UGUI Sample**。Windows Player 分别使用 `--showcase-lobby` 和 `--ugui`。UGUI 返回时回到启动场景。
+### 切场与回滚
+
+`ClientFlow.SwitchAsync` 在候选阶段的 `stage.Context` 中准备资源，通过 `stage.Report` 报告进度。提交成功后再清理旧作用域。准备失败或取消时仅释放候选资源，原场景继续有效。宿主应在提交前保留原场景，提交后检查 `LastExitError`。
+
+### 前台恢复与断线重连
+
+把 `ClientRecovery` 绑定到当前会话。前台恢复与断线重连共用一次 `RecoverAsync`，由宿主依次验证会话、恢复订阅和补拉遗漏数据。瞬时故障返回 `Retry`，认证失效返回 `LoginRequired`，重试耗尽得到 `Exhausted`。只重放明确允许的操作，登录和支付不自动重放。
+
+## Demo 体验入口
+
+在 [GGFramework-Demo](https://github.com/gonglei007/GGFramework-Demo) 的 Unity 工程中选择 **GGFramework → Demo → Play Showcase**，或直接启动 Windows Player。默认场景为 `ClientStartup.unity`。Demo 固定的 ClientStartup 提交 [7c3f47e](https://github.com/gonglei007/GGFramework-GGClient/commit/7c3f47e9ca44938930c9030b869ed7c4409cc77c) 与 `v0.1.0-preview.2` 的运行时代码一致。
+
+| 体验目标 | 操作与预期 |
+| --- | --- |
+| 离线闯关 | **云海航线 → 离线探索 → 启程 → 晴空港 → 星轨挑战**。通关后回到大厅，再次进入查看记录。 |
+| 联机续玩 | 选择 **联机探索**，进入同一关卡。在 Editor 或开发版中命中一次后点 **模拟断线**，观察暂停与恢复。[断线续玩与换号](https://github.com/gonglei007/GGFramework-Demo/blob/main/documents/star-flight.md#断线续玩与换号) |
+| 独立体验模块 | Editor 通过 **GGFramework → Demo → Modules** 选择 **Play Feature Lobby** 或 **Play UGUI Sample**。Windows Player 分别使用 `--showcase-lobby` 或 `--ugui`。UGUI 返回时回到启动场景。 |
+
+[Demo 启动体验](https://github.com/gonglei007/GGFramework-Demo/blob/ca561116681d09bef9e30c1779c9a6175a71148d/documents/client-startup-showcase.md) · [星轨挑战续玩验收](https://github.com/gonglei007/GGFramework-Demo/blob/a3ed6f8d14b58adec6860ce454d7d92d89d5fc18/documents/showcase-verification.md#i6-02-星轨续玩)
+
+## 统一内存监控
+
+需要查看各模块的用量和回收效果时，再接入 [GGClient Memory](Memory/README.md)。这是与 Core Memory 配套的独立源码包。安装 ClientRuntime 后，按指南依次引入 Core 和 GGClient 的 `Memory~/package.json`，再注册业务模块。
+
+每个客户端创建一个监控器。启动后在主线程的 `Update` 中调用 `Tick`，停止时调用 `Dispose`。总预算与各模块的局部软预算独立生效。[独立 GPU 预算](Memory/README.md#独立-gpu-预算) · [Android 与 iOS](Memory/README.md#android-与-ios)
 
 ## 运行期独立验收
+
+以下记录保留当时的版本和验证环境。[六种安装组合与原地回退](Validation/README.md)中的首批运行期标签为 [runtime-v0.1.0-preview.1](https://github.com/gonglei007/GGFramework-GGClient/releases/tag/runtime-v0.1.0-preview.1)、[flow-v0.1.0-preview.1](https://github.com/gonglei007/GGFramework-GGClient/releases/tag/flow-v0.1.0-preview.1) 和 [recovery-v0.1.0-preview.1](https://github.com/gonglei007/GGFramework-GGClient/releases/tag/recovery-v0.1.0-preview.1)。
 
 ### 运行期 0.1.0-preview.1 公开 Git 验收
 
@@ -129,3 +241,7 @@ Demo `main` 的 `3bd235c` 在 Unity `6000.7.0f1` 的远端回归 **11/11 阶段�
 ### preview.1 历史验收
 
 `v0.1.0-preview.1` 在 Unity `6000.7.0f1` 的空宿主通过 5 项包级 Edit Mode 测试。Demo 从 Git 标签安装该版本，独立克隆通过全部 11 个回归阶段。Editor 和 Windows x64 Player 各通过 7 条启动断言，验证正常进入大厅、更新校验失败后读取 v1 并进入大厅，以及取消后迟到结果无法推进重试。 [发布页](https://github.com/gonglei007/GGFramework-GGClient/releases/tag/v0.1.0-preview.1) · [Demo 集成提交](https://github.com/gonglei007/GGFramework-Demo/commit/ce49fa0e273b03e7fd9c75960d5beba02859bc2c)
+
+## 迭代计划
+
+[GGFramework 功能迭代计划](https://github.com/gonglei007/GGFramework-Docs/blob/main/roadmap/feature-iterations.md) · [框架迭代计划与当前任务](https://github.com/gonglei007/GGFramework-Docs/blob/main/roadmap/project-milestone-backlog.md)

@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="1344" viewBox="0 0 720 1344" role="img" aria-labelledby="title desc" font-family="Arial, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<title id="title">GGClient · 客户端全生命周期</title>
+<desc id="desc">Demo 在同一入口选择离线或联机。检查本地内容并更新后，只有联机路径认证。启动成功交接资源，局内可暂停并恢复，换号只替换会话，退出停止整个客户端。</desc>
+<g id="header">
+<rect x="0" y="0" width="720" height="1344" rx="0" fill="#f2f6fb" stroke="none" stroke-width="1.6"/>
+<rect x="0" y="0" width="720" height="100" rx="0" fill="#112c49" stroke="none" stroke-width="1.6"/>
+<path d="M33 51l31 16 31 -16M33 64l31 16 31 -16" fill="none" stroke="#57d7be" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M33 37l31 -16 31 16 -31 16Z" fill="#97ccff" stroke="#97ccff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="118" y="66" font-size="45" fill="#ffffff" font-weight="700" text-anchor="start">GGClient</text>
+<text x="686" y="64" font-size="34" fill="#ffffff" font-weight="700" text-anchor="end">客户端全生命周期</text>
+</g>
+<g id="startup">
+<text x="32" y="146" font-size="25" fill="#1455c4" font-weight="700" text-anchor="start">01</text>
+<text x="77" y="146" font-size="27" fill="#112c49" font-weight="700" text-anchor="start">启动游戏</text>
+<text x="688" y="146" font-size="21" fill="#38526b" font-weight="400" text-anchor="end">ClientStartup</text>
+<rect x="32" y="166" width="656" height="72" rx="16" fill="#ffffff" stroke="#c9d8eb" stroke-width="1.6"/>
+<g transform="translate(63 187) scale(1.25)">
+<path d="M5 3L21 12 5 21Z" fill="none" stroke="#1455c4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="376" y="211" font-size="24" fill="#112c49" font-weight="700" text-anchor="middle">检查本地内容   →   检查更新并加载数据</text>
+<path d="M360 241 V259M192 277 V259 H528 V277" fill="none" stroke="#5b83af" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M184 269 L192 277 L200 269" fill="none" stroke="#5b83af" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M520 269 L528 277 L536 269" fill="none" stroke="#5b83af" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="32" y="282" width="320" height="94" rx="15" fill="#ffffff" stroke="#c9d8eb" stroke-width="1.7"/>
+<text x="192" y="324" font-size="26" fill="#112c49" font-weight="700" text-anchor="middle">离线探索</text>
+<text x="192" y="355" font-size="21" fill="#38526b" font-weight="400" text-anchor="middle">跳过游戏服认证</text>
+<rect x="368" y="282" width="320" height="94" rx="15" fill="#ddf5f0" stroke="#9dd2c7" stroke-width="1.7" stroke-dasharray="8 5"/>
+<text x="528" y="324" font-size="26" fill="#007866" font-weight="700" text-anchor="middle">联机探索</text>
+<text x="528" y="355" font-size="21" fill="#38526b" font-weight="400" text-anchor="middle">GGUser 登录并建立会话</text>
+<path d="M360 418 V399M192 380 V399 H528 V380" fill="none" stroke="#5b83af" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M352 410 L360 418 L368 410" fill="none" stroke="#5b83af" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="32" y="423" width="656" height="94" rx="15" fill="#e7f1ff" stroke="#aecbf2" stroke-width="1.7"/>
+<text x="360" y="465" font-size="25" fill="#1455c4" font-weight="700" text-anchor="middle">预加载大厅资源   →   初始化大厅</text>
+<text x="360" y="496" font-size="21" fill="#38526b" font-weight="400" text-anchor="middle">当前尝试成功后，宿主领取保留资源</text>
+<path d="M360 522L360 551" fill="none" stroke="#007866" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M352 543 L360 551 L368 543" fill="none" stroke="#007866" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="session">
+<text x="32" y="585" font-size="25" fill="#007866" font-weight="700" text-anchor="start">02</text>
+<text x="77" y="585" font-size="27" fill="#112c49" font-weight="700" text-anchor="start">进入运行期</text>
+<text x="688" y="585" font-size="21" fill="#38526b" font-weight="400" text-anchor="end">ClientRuntime</text>
+<rect x="32" y="605" width="656" height="92" rx="15" fill="#ddf5f0" stroke="#9dd2c7" stroke-width="1.7"/>
+<text x="360" y="646" font-size="26" fill="#007866" font-weight="700" text-anchor="middle">大厅接收启动交接</text>
+<text x="360" y="677" font-size="21" fill="#38526b" font-weight="400" text-anchor="middle">会话持有预加载资源，联机时另持有登录会话</text>
+<path d="M199 701L199 735" fill="none" stroke="#5b83af" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M191 727 L199 735 L207 727" fill="none" stroke="#5b83af" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="32" y="740" width="334" height="225" rx="16" fill="#ffffff" stroke="#c9d8eb" stroke-width="1.6"/>
+<g transform="translate(59 766) scale(1.25)">
+<path d="M2 11L12 2 22 11M5 10V22H19V10M10 22V15H14V22" fill="none" stroke="#1455c4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="106" y="790" font-size="25" fill="#112c49" font-weight="700" text-anchor="start">大厅</text>
+<text x="342" y="788" font-size="21" fill="#38526b" font-weight="400" text-anchor="end">选择关卡</text>
+<path d="M97 808L97 835" fill="none" stroke="#5b83af" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M89 827 L97 835 L105 827" fill="none" stroke="#5b83af" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="70" y="865" font-size="25" fill="#112c49" font-weight="700" text-anchor="start">进入对局</text>
+<path d="M97 882L97 909" fill="none" stroke="#5b83af" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M89 901 L97 909 L105 901" fill="none" stroke="#5b83af" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="70" y="942" font-size="24" fill="#112c49" font-weight="700" text-anchor="start">结算与存档</text>
+<path d="M222 933H325Q342 933 342 916V826Q342 811 325 811H249" fill="none" stroke="#1455c4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M257 803 L249 811 L257 819" fill="none" stroke="#1455c4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="320" y="911" font-size="20" fill="#1455c4" font-weight="700" text-anchor="end">回大厅</text>
+<rect x="421" y="740" width="267" height="225" rx="15" fill="#ddf5f0" stroke="#9dd2c7" stroke-width="1.8" stroke-dasharray="8 5"/>
+<text x="554" y="783" font-size="24" fill="#007866" font-weight="700" text-anchor="middle">ClientRecovery</text>
+<text x="554" y="821" font-size="21" fill="#112c49" font-weight="400" text-anchor="middle">断线或回到前台</text>
+<path d="M443 842H665" fill="none" stroke="#9dd2c7" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="554" y="878" font-size="21" fill="#38526b" font-weight="400" text-anchor="middle">验证会话 · 恢复订阅</text>
+<text x="554" y="918" font-size="21" fill="#007866" font-weight="700" text-anchor="middle">补拉数据后续玩</text>
+<path d="M371 812L416 812" fill="none" stroke="#007866" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5"/>
+<path d="M408 820 L416 812 L408 804" fill="none" stroke="#007866" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M416 896L371 896" fill="none" stroke="#007866" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5"/>
+<path d="M379 888 L371 896 L379 904" fill="none" stroke="#007866" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="32" y="984" width="656" height="79" rx="16" fill="#ffffff" stroke="#c9d8eb" stroke-width="1.6"/>
+<g transform="translate(58 1009) scale(1.25)">
+<path d="M3 5H17L14 2M17 5L14 8M21 19H7L10 16M7 19L10 22M5 10V14M19 10V14" fill="none" stroke="#1455c4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="103" y="1033" font-size="24" fill="#1455c4" font-weight="700" text-anchor="start">ClientFlow</text>
+<text x="251" y="1032" font-size="22" fill="#38526b" font-weight="400" text-anchor="start">切场准备失败或取消时保留原场景</text>
+</g>
+<g id="retire">
+<text x="32" y="1114" font-size="25" fill="#1455c4" font-weight="700" text-anchor="start">03</text>
+<text x="77" y="1114" font-size="27" fill="#112c49" font-weight="700" text-anchor="start">结束会话或退出</text>
+<text x="688" y="1114" font-size="21" fill="#38526b" font-weight="400" text-anchor="end">由宿主选择</text>
+<rect x="32" y="1134" width="320" height="104" rx="15" fill="#ffffff" stroke="#c9d8eb" stroke-width="1.7"/>
+<text x="192" y="1181" font-size="25" fill="#112c49" font-weight="700" text-anchor="middle">切换账号</text>
+<text x="192" y="1212" font-size="21" fill="#38526b" font-weight="400" text-anchor="middle">释放旧会话，保留全局服务</text>
+<rect x="368" y="1134" width="320" height="104" rx="15" fill="#112c49" stroke="#112c49" stroke-width="1.7"/>
+<text x="528" y="1181" font-size="25" fill="#ffffff" font-weight="700" text-anchor="middle">退出游戏</text>
+<text x="528" y="1212" font-size="21" fill="#d9ebff" font-weight="400" text-anchor="middle">停止模块，逆序释放资源</text>
+<text x="360" y="1296" font-size="22" fill="#38526b" font-weight="700" text-anchor="middle">GGFramework Demo   /   晴空港 · 星轨挑战</text>
+</g>
+</svg>

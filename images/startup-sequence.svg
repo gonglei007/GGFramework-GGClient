@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="1292" viewBox="0 0 720 1292" role="img" aria-labelledby="title desc" font-family="Arial, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<title id="title">GGClient · 启动时序</title>
+<desc id="desc">时间向下。宿主启动尝试，各阶段在当前上下文中登记资源。成功后领取一次交接。失败清理，取消使代次失效，重新启动从首阶段开始。</desc>
+<g id="header">
+<rect x="0" y="0" width="720" height="1292" rx="0" fill="#f2f6fb" stroke="none" stroke-width="1.6"/>
+<rect x="0" y="0" width="720" height="100" rx="0" fill="#112c49" stroke="none" stroke-width="1.6"/>
+<path d="M33 51l31 16 31 -16M33 64l31 16 31 -16" fill="none" stroke="#57d7be" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M33 37l31 -16 31 16 -31 16Z" fill="#97ccff" stroke="#97ccff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="118" y="66" font-size="45" fill="#ffffff" font-weight="700" text-anchor="start">GGClient</text>
+<text x="686" y="64" font-size="34" fill="#ffffff" font-weight="700" text-anchor="end">启动时序</text>
+</g>
+<g id="actors">
+<text x="32" y="149" font-size="25" fill="#1455c4" font-weight="700" text-anchor="start">01</text>
+<text x="77" y="149" font-size="27" fill="#112c49" font-weight="700" text-anchor="start">一次启动尝试</text>
+<text x="688" y="149" font-size="21" fill="#38526b" font-weight="400" text-anchor="end">自上而下读取</text>
+<rect x="32" y="171" width="136" height="65" rx="12" fill="#112c49" stroke="#112c49" stroke-width="1.6"/>
+<text x="100" y="212" font-size="24" fill="#ffffff" font-weight="700" text-anchor="middle">宿主</text>
+<rect x="239" y="171" width="216" height="65" rx="12" fill="#e7f1ff" stroke="#aecbf2" stroke-width="1.6"/>
+<text x="347" y="212" font-size="25" fill="#1455c4" font-weight="700" text-anchor="middle">StartupFlow</text>
+<rect x="506" y="171" width="182" height="65" rx="12" fill="#ddf5f0" stroke="#9dd2c7" stroke-width="1.6"/>
+<text x="597" y="212" font-size="24" fill="#007866" font-weight="700" text-anchor="middle">业务阶段</text>
+<path d="M100 238V927" fill="none" stroke="#9db5ce" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6"/>
+<path d="M347 238V927" fill="none" stroke="#9db5ce" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6"/>
+<path d="M597 238V927" fill="none" stroke="#9db5ce" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6"/>
+</g>
+<g id="run">
+<text x="223" y="278" font-size="22" fill="#1455c4" font-weight="700" text-anchor="middle">RunAsync()</text>
+<path d="M100 293L340 293" fill="none" stroke="#1455c4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M332 301 L340 293 L332 285" fill="none" stroke="#1455c4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="172" y="317" width="350" height="56" rx="11" fill="#ffffff" stroke="#c9d8eb" stroke-width="1.6"/>
+<text x="347" y="353" font-size="22" fill="#112c49" font-weight="700" text-anchor="middle">创建本次上下文与代次令牌</text>
+<rect x="207" y="396" width="449" height="255" rx="16" fill="none" stroke="#86bcb6" stroke-width="1.9" stroke-dasharray="7 6"/>
+<rect x="224" y="408" width="159" height="37" rx="9" fill="#ddf5f0" stroke="none" stroke-width="1.6"/>
+<text x="303.5" y="434" font-size="20" fill="#007866" font-weight="700" text-anchor="middle">按注册顺序循环</text>
+<text x="473" y="482" font-size="22" fill="#007866" font-weight="700" text-anchor="middle">执行当前阶段</text>
+<path d="M347 497L590 497" fill="none" stroke="#007866" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M582 505 L590 497 L582 489" fill="none" stroke="#007866" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="473" y="542" font-size="22" fill="#112c49" font-weight="400" text-anchor="middle">TryOwn 登记资源</text>
+<path d="M597 556L354 556" fill="none" stroke="#007866" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M362 548 L354 556 L362 564" fill="none" stroke="#007866" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="473" y="604" font-size="21" fill="#38526b" font-weight="400" text-anchor="middle">返回阶段结果</text>
+<path d="M597 619L354 619" fill="none" stroke="#5b83af" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 6"/>
+<path d="M362 611 L354 619 L362 627" fill="none" stroke="#5b83af" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="171" y="676" width="352" height="56" rx="11" fill="#ffffff" stroke="#c9d8eb" stroke-width="1.6"/>
+<text x="347" y="712" font-size="22" fill="#112c49" font-weight="700" text-anchor="middle">全部阶段完成后释放临时资源</text>
+<text x="223" y="774" font-size="22" fill="#007866" font-weight="700" text-anchor="middle">Succeeded</text>
+<path d="M347 787L107 787" fill="none" stroke="#007866" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 6"/>
+<path d="M115 779 L107 787 L115 795" fill="none" stroke="#007866" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="223" y="832" font-size="22" fill="#1455c4" font-weight="700" text-anchor="middle">TryTakeHandoff</text>
+<path d="M100 847L340 847" fill="none" stroke="#1455c4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M332 855 L340 847 L332 839" fill="none" stroke="#1455c4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="223" y="892" font-size="21" fill="#007866" font-weight="700" text-anchor="middle">交接已保留的资源</text>
+<path d="M347 907L107 907" fill="none" stroke="#007866" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 6"/>
+<path d="M115 899 L107 907 L115 915" fill="none" stroke="#007866" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="400" y="761" width="288" height="156" rx="16" fill="#ddf5f0" stroke="#9dd2c7" stroke-width="1.6"/>
+<text x="544" y="800" font-size="23" fill="#007866" font-weight="700" text-anchor="middle">交接条件</text>
+<text x="544" y="838" font-size="20" fill="#38526b" font-weight="400" text-anchor="middle">当前尝试成功且有保留项</text>
+<text x="544" y="872" font-size="21" fill="#112c49" font-weight="700" text-anchor="middle">只能领取一次</text>
+</g>
+<g id="branches">
+<text x="32" y="976" font-size="25" fill="#94520a" font-weight="700" text-anchor="start">02</text>
+<text x="77" y="976" font-size="27" fill="#112c49" font-weight="700" text-anchor="start">中断与重试</text>
+<text x="688" y="976" font-size="21" fill="#38526b" font-weight="400" text-anchor="end">宿主决定是否重试</text>
+<rect x="32" y="998" width="656" height="260" rx="16" fill="#ffffff" stroke="#c9d8eb" stroke-width="1.6"/>
+<rect x="52" y="1025" width="92" height="37" rx="9" fill="#fff5df" stroke="none" stroke-width="1.6"/>
+<text x="98" y="1051" font-size="20" fill="#94520a" font-weight="700" text-anchor="middle">失败</text>
+<text x="164" y="1049" font-size="22" fill="#112c49" font-weight="700" text-anchor="start">阶段或清理失败，回收本次资源</text>
+<text x="164" y="1083" font-size="21" fill="#38526b" font-weight="400" text-anchor="start">结果携带异常，不向大厅交接</text>
+<path d="M54 1101H666" fill="none" stroke="#c9d8eb" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="52" y="1119" width="92" height="37" rx="9" fill="#fff5df" stroke="none" stroke-width="1.6"/>
+<text x="98" y="1145" font-size="20" fill="#94520a" font-weight="700" text-anchor="middle">取消</text>
+<text x="164" y="1143" font-size="22" fill="#112c49" font-weight="700" text-anchor="start">使旧代次失效，通知取消并清理</text>
+<text x="164" y="1176" font-size="21" fill="#38526b" font-weight="400" text-anchor="start">晚到的回调先检查 IsCurrent</text>
+<path d="M54 1194H666" fill="none" stroke="#c9d8eb" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(60 1211) scale(1.25)">
+<path d="M3 4V10H9M3 10A9 9 0 1 1 5 18M12 7V12L16 14" fill="none" stroke="#1455c4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="108" y="1234" font-size="22" fill="#1455c4" font-weight="700" text-anchor="start">重新调用 RunAsync，从第一个阶段开始</text>
+</g>
+</svg>
